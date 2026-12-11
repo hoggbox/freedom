@@ -3,14 +3,9 @@ function ensureAuth(req, res, next) {
   res.redirect('/auth/login');
 }
 
-function ensurePoster(req, res, next) {
-  if (req.isAuthenticated() && ['poster', 'moderator', 'admin'].includes(req.user.role)) return next();
-  res.status(403).send('Access denied');
-}
-
 function ensureModerator(req, res, next) {
-  if (req.isAuthenticated() && ['moderator', 'admin'].includes(req.user.role)) return next();
-  res.status(403).send('Access denied');
+  if (req.isAuthenticated() && (req.user.role === 'moderator' || req.user.email === 'imhoggbox@gmail.com')) return next();
+  res.status(403).send('Moderator access required');
 }
 
 function ensureAdmin(req, res, next) {
@@ -18,4 +13,4 @@ function ensureAdmin(req, res, next) {
   res.status(403).send('Admin access only');
 }
 
-module.exports = { ensureAuth, ensurePoster, ensureModerator, ensureAdmin };
+module.exports = { ensureAuth, ensureModerator, ensureAdmin };

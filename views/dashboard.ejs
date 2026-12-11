@@ -7,44 +7,55 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Fraunces:wght@650&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body { font-family: Outfit, system-ui, sans-serif; background: #f7f3ed; margin: 0; color: #1a2332; }
-    .topbar { background: #0c2d4a; color: #fff; padding: 14px 0; }
-    .topbar .wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; display: flex; justify-content: space-between; align-items: center; }
-    .topbar a { color: #fff; text-decoration: none; margin-left: 16px; font-weight: 500; }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
-    h1 { font-family: Fraunces, Georgia, serif; font-size: 2.1rem; color: #0c2d4a; margin: 28px 0 6px; }
-    .meta { color: #5c6b7a; margin-bottom: 24px; }
-    .meta span { color: #d4a017; font-weight: 600; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 40px; }
-    .card { background: #fff; border-radius: 14px; padding: 22px; text-decoration: none; color: inherit; box-shadow: 0 3px 12px rgba(12,45,74,.05); border: 1px solid #e5dccb; transition: transform .2s; display: block; }
-    .card:hover { transform: translateY(-2px); }
-    .card h3 { margin: 0 0 4px; font-size: 1.15rem; color: #0c2d4a; }
-    .card p { margin: 0; color: #5c6b7a; font-size: .9rem; }
+    body { font-family: Outfit, system-ui, sans-serif; background: #eef2f6; margin: 0; color: #1a2332; }
+    .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 230px; background: #0c2d4a; color: #fff; padding: 20px 0; }
+    .sidebar .brand { padding: 0 18px 18px; font-family: Fraunces, serif; font-size: 1.2rem; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 12px; }
+    .sidebar a { display: block; padding: 11px 18px; color: #d4e4f0; text-decoration: none; font-weight: 500; font-size: .95rem; }
+    .sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,.08); color: #fff; }
+    .main { margin-left: 230px; padding: 28px; }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: 1.85rem; margin: 0 0 4px; color: #0c2d4a; }
+    .welcome { color: #5c6b7a; margin-bottom: 24px; }
+    .welcome strong { color: #d4a017; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 20px; text-decoration: none; color: inherit; display: block; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(12,45,74,.05); transition: transform .15s, box-shadow .15s; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(12,45,74,.1); }
+    .card h3 { margin: 0 0 4px; font-size: 1.05rem; color: #0c2d4a; }
+    .card p { margin: 0; color: #5c6b7a; font-size: .88rem; }
+    .card .icon { font-size: 1.5rem; margin-bottom: 6px; }
+    @media (max-width: 780px) {
+      .sidebar { position: relative; width: 100%; }
+      .main { margin-left: 0; }
+    }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="wrap">
-      <strong>Freedom Church</strong>
-      <div><a href="/">View Site</a><a href="/auth/logout">Logout</a></div>
-    </div>
-  </div>
-  <div class="wrap">
+  <aside class="sidebar">
+    <div class="brand">Freedom Church</div>
+    <a href="/dashboard" class="active">Overview</a>
+    <% if (user.role === 'moderator' || user.email === 'imhoggbox@gmail.com') { %>
+      <a href="/content/manage">Content</a>
+      <a href="/news/manage">News</a>
+      <a href="/events/manage">Events</a>
+    <% } %>
+    <% if (user.email === 'imhoggbox@gmail.com') { %>
+      <a href="/admin">Users</a>
+    <% } %>
+    <a href="/" style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 14px;">View Site</a>
+    <a href="/auth/logout">Logout</a>
+  </aside>
+  <main class="main">
     <h1>Dashboard</h1>
-    <p class="meta">Welcome, <%= user.name %> · <span><%= user.role %></span></p>
+    <p class="welcome">Welcome back, <strong><%= user.name %></strong> · <%= user.email === 'imhoggbox@gmail.com' ? 'Admin' : 'Moderator' %></p>
     <div class="grid">
-      <% if (['poster','moderator','admin'].includes(user.role)) { %>
-        <a class="card" href="/events/manage"><h3>Manage Events</h3><p>Add, edit, or remove events.</p></a>
-        <a class="card" href="/news/manage"><h3>Manage News</h3><p>Post and manage news articles.</p></a>
-      <% } %>
-      <% if (['moderator','admin'].includes(user.role) || user.email === 'imhoggbox@gmail.com') { %>
-        <a class="card" href="/content/manage"><h3>Edit Site Content</h3><p>Update text across the website.</p></a>
-        <a class="card" href="/content/manage/kids"><h3>Kids & Youth</h3><p>Manage kids section cards.</p></a>
+      <% if (user.role === 'moderator' || user.email === 'imhoggbox@gmail.com') { %>
+        <a class="card" href="/content/manage"><div class="icon">✏️</div><h3>Edit Site Content</h3><p>Update text and cards across the website.</p></a>
+        <a class="card" href="/news/manage"><div class="icon">📰</div><h3>Manage News</h3><p>Post, edit, or remove news articles.</p></a>
+        <a class="card" href="/events/manage"><div class="icon">📅</div><h3>Manage Events</h3><p>Add or update upcoming events.</p></a>
       <% } %>
       <% if (user.email === 'imhoggbox@gmail.com') { %>
-        <a class="card" href="/admin"><h3>User Management</h3><p>Search, ban, delete, and change roles.</p></a>
+        <a class="card" href="/admin"><div class="icon">👥</div><h3>User Management</h3><p>Search, ban, delete, and change roles.</p></a>
       <% } %>
     </div>
-  </div>
+  </main>
 </body>
 </html>

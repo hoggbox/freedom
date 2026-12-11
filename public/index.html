@@ -47,7 +47,6 @@ nav{display:flex;align-items:center;margin-left:auto;gap:6px}
   nav.open{display:flex}
   .main-nav,.auth-nav{flex-direction:column;align-items:stretch;border:none;margin:0;padding:0}
   .auth-nav{margin-top:10px;padding-top:10px;border-top:1px solid var(--sand)}
-  .socials-mobile{display:flex;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--sand)}
 }
 .hero{position:relative;color:#fff;min-height:78vh;display:flex;align-items:center;overflow:hidden}
 .hero-slides{position:absolute;inset:0;z-index:0}
@@ -140,10 +139,6 @@ footer a:hover{color:var(--gold-light)}
    <li><a class="btn gold" href="https://freedomchurchmilledgeville.churchcenter.com/giving">Give</a></li>
   </ul>
   <ul class="auth-nav" id="auth-nav"></ul>
-  <div class="socials-mobile" style="display:none">
-   <a href="https://www.facebook.com/freedomchurchmilledgeville" target="_blank">Facebook</a>
-   <a href="https://www.youtube.com/@freedomchurchmilledgeville" target="_blank">YouTube</a>
-  </div>
  </nav>
 </div></header>
 
@@ -247,7 +242,6 @@ footer a:hover{color:var(--gold-light)}
 <script>
 (function(){var b=document.getElementById('burger'),n=document.getElementById('nav');if(b&&n)b.addEventListener('click',()=>n.classList.toggle('open'));})();
 
-// Hero slideshow
 (function(){
   const slides=document.querySelectorAll('#hero-slides img');
   const dotsWrap=document.getElementById('hero-dots');
@@ -279,7 +273,7 @@ async function updateAuthUI(){
   if(!el)return;
   if(data.loggedIn){
    let html=`<li><a href="/auth/logout">Logout (${data.name})</a></li>`;
-   if(['poster','moderator','admin'].includes(data.role))html+=`<li><a href="/dashboard">Dashboard</a></li>`;
+   if(data.role==='moderator'||data.email==='imhoggbox@gmail.com')html+=`<li><a href="/dashboard">Dashboard</a></li>`;
    el.innerHTML=html;
   }else el.innerHTML=`<li><a href="/auth/login">Login</a></li><li><a href="/auth/signup">Sign Up</a></li>`;
  }catch(e){}

@@ -34,6 +34,17 @@ router.post('/:section', ensureModerator, async (req, res) => {
   res.redirect('/content/manage/' + req.params.section);
 });
 
+router.post('/:section/edit/:id', ensureModerator, async (req, res) => {
+  await ContentBlock.findByIdAndUpdate(req.params.id, {
+    title: req.body.title,
+    subtitle: req.body.subtitle,
+    description: req.body.description,
+    order: Number(req.body.order) || 0,
+    updatedBy: req.user._id
+  });
+  res.redirect('/content/manage/' + req.params.section);
+});
+
 router.post('/:section/delete/:id', ensureModerator, async (req, res) => {
   await ContentBlock.findByIdAndDelete(req.params.id);
   res.redirect('/content/manage/' + req.params.section);
@@ -44,18 +55,13 @@ router.get('/seed', ensureModerator, async (req, res) => {
   if (existing > 0) return res.send('Already seeded. Delete existing blocks first if you want to re-seed.');
 
   const blocks = [
-    // What to Expect
     { section: 'what-to-expect', title: 'Where do I go?', description: 'Come in through the main entrance under the canopy. Someone from the Freedom family will meet you at the Welcome Center.', order: 1 },
     { section: 'what-to-expect', title: 'How long is worship?', description: 'A little more than an hour. We sing first. The words are on the screen. Pastor Tim Thomas usually preaches after the time of giving.', order: 2 },
     { section: 'what-to-expect', title: 'What should I wear?', description: 'Come comfortable. People here wear everything from suits to shorts.', order: 3 },
     { section: 'what-to-expect', title: 'What about my kids?', description: 'Families worship in song together. Children are then dismissed for age-appropriate teaching. You are welcome to go with them.', order: 4 },
-
-    // Kids & Youth
     { section: 'kids-youth', title: 'Nursery', subtitle: '8 weeks to 2 years', description: 'Provided at 9:45 AM small groups and at 11:00 AM worship.', order: 1 },
     { section: 'kids-youth', title: 'Freedom Kids', subtitle: 'Preschool through 5th grade', description: 'Sundays at 11:00 AM, with Kayla Bloodworth.', order: 2 },
     { section: 'kids-youth', title: 'Students', subtitle: '6th through 12th grade', description: 'Freedom Refuge Youth meets Wednesdays at 6:30 PM with Pastor Patrick Rainey.', order: 3 },
-
-    // Ministries
     { section: 'ministries', title: 'Cafe Central', description: 'A free hot meal every Tuesday, 11:00 AM to 1:00 PM. Ann Bowen has directed it since 2009.', order: 1 },
     { section: 'ministries', title: 'Celebrate Recovery', description: 'Thursdays at 6:30 PM for anyone with a hurt, habit, or hang-up. Mark Williams directs it.', order: 2 },
     { section: 'ministries', title: 'Small groups', description: 'Sunday groups run 9:45 to 10:45 AM. Wednesday groups meet at 6:30 PM after the family meal.', order: 3 },
@@ -65,7 +71,7 @@ router.get('/seed', ensureModerator, async (req, res) => {
   ];
 
   await ContentBlock.insertMany(blocks);
-  res.send('Seeded What to Expect, Kids & Youth, and Ministries. You can now edit them in the dashboard.');
+  res.send('Seeded. You can now edit them in the dashboard.');
 });
 
 router.get('/what-to-expect', async (req, res) => {

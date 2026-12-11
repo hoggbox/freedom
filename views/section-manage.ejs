@@ -7,21 +7,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Fraunces:wght@650&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body { font-family: Outfit, system-ui, sans-serif; background: #f7f3ed; margin: 0; color: #1a2332; }
+    body { font-family: Outfit, system-ui, sans-serif; background: #eef2f6; margin: 0; color: #1a2332; }
     .topbar { background: #0c2d4a; color: #fff; padding: 14px 0; }
     .topbar .wrap { max-width: 860px; margin: 0 auto; padding: 0 22px; display: flex; justify-content: space-between; align-items: center; }
     .topbar a { color: #fff; text-decoration: none; font-weight: 500; }
     .wrap { max-width: 860px; margin: 0 auto; padding: 0 22px; }
     h1 { font-family: Fraunces, Georgia, serif; color: #0c2d4a; font-size: 1.9rem; margin: 28px 0 4px; }
     .sub { color: #5c6b7a; margin-bottom: 24px; }
-    .card { background: #fff; border-radius: 14px; padding: 22px; margin-bottom: 18px; border: 1px solid #e5dccb; }
-    label { display: block; font-weight: 600; margin-bottom: 4px; font-size: .92rem; }
-    input, textarea { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; }
-    button { background: #0c2d4a; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .item { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #eee; }
-    .item h3 { margin: 0 0 4px; font-size: 1.05rem; }
-    .item p { margin: 0; color: #5c6b7a; font-size: .9rem; }
-    .del { background: #c0392b; padding: 6px 12px; font-size: .85rem; }
+    .panel { background: #fff; border-radius: 14px; padding: 22px; margin-bottom: 18px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(12,45,74,.04); }
+    .panel h2 { margin: 0 0 14px; font-size: 1.1rem; color: #0c2d4a; border-bottom: 2px solid #d4a017; padding-bottom: 6px; display: inline-block; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; font-size: .9rem; }
+    input, textarea { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #d0d7e0; border-radius: 8px; font-family: inherit; background: #f9fafb; }
+    button { background: #0c2d4a; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+    .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .item h3 { margin: 0; font-size: 1.02rem; color: #0c2d4a; }
+    .btn-row { display: flex; gap: 6px; }
+    .btn-edit { background: #d4a017; color: #0c2d4a; padding: 5px 10px; font-size: .82rem; border-radius: 6px; }
+    .btn-del { background: #c0392b; padding: 5px 10px; font-size: .82rem; border-radius: 6px; }
+    .edit-form { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d0d7e0; }
+    .edit-form.open { display: block; }
   </style>
 </head>
 <body>
@@ -30,8 +35,8 @@
     <h1><%= meta.name %></h1>
     <p class="sub"><%= meta.description %></p>
 
-    <div class="card">
-      <h2 style="margin-top:0">Add a Card</h2>
+    <div class="panel">
+      <h2>Add a Card</h2>
       <form action="/content/<%= section %>" method="POST">
         <label>Title</label>
         <input type="text" name="title" required>
@@ -45,22 +50,43 @@
       </form>
     </div>
 
-    <div class="card">
-      <h2 style="margin-top:0">Current Cards</h2>
-      <% if (!blocks.length) { %><p>No cards yet.</p><% } %>
+    <div class="panel">
+      <h2>Current Cards</h2>
+      <% if (!blocks.length) { %><p style="color:#5c6b7a">No cards yet.</p><% } %>
       <% blocks.forEach(b => { %>
         <div class="item">
-          <div>
-            <h3><%= b.title %></h3>
-            <% if (b.subtitle) { %><p><strong><%= b.subtitle %></strong></p><% } %>
-            <p><%= b.description || '' %></p>
+          <div class="item-header">
+            <div>
+              <h3><%= b.title %></h3>
+              <% if (b.subtitle) { %><p style="margin:2px 0;color:#5c6b7a;font-size:.88rem"><strong><%= b.subtitle %></strong></p><% } %>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-edit" onclick="toggleEdit('<%= b._id %>')">Edit</button>
+              <form action="/content/<%= section %>/delete/<%= b._id %>" method="POST" style="display:inline">
+                <button class="btn-del" type="submit">Delete</button>
+              </form>
+            </div>
           </div>
-          <form action="/content/<%= section %>/delete/<%= b._id %>" method="POST">
-            <button class="del" type="submit">Delete</button>
+          <p style="margin:0;color:#5c6b7a;font-size:.88rem"><%= b.description || '' %></p>
+          <form class="edit-form" id="edit-<%= b._id %>" action="/content/<%= section %>/edit/<%= b._id %>" method="POST">
+            <label>Title</label>
+            <input type="text" name="title" value="<%= b.title %>" required>
+            <label>Subtitle</label>
+            <input type="text" name="subtitle" value="<%= b.subtitle || '' %>">
+            <label>Description</label>
+            <textarea name="description" rows="3"><%= b.description || '' %></textarea>
+            <label>Order</label>
+            <input type="number" name="order" value="<%= b.order || 0 %>">
+            <button type="submit">Save Changes</button>
           </form>
         </div>
       <% }) %>
     </div>
   </div>
+  <script>
+    function toggleEdit(id) {
+      document.getElementById('edit-' + id).classList.toggle('open');
+    }
+  </script>
 </body>
 </html>

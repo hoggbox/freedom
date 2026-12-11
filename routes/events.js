@@ -1,6 +1,6 @@
 const express = require('express');
 const Event = require('../models/Event');
-const { ensurePoster } = require('../middleware/auth');
+const { ensureModerator } = require('../middleware/auth');
 const router = express.Router();
 
 router.get('/', async (req, res) => {
@@ -8,12 +8,12 @@ router.get('/', async (req, res) => {
   res.json(events);
 });
 
-router.get('/manage', ensurePoster, async (req, res) => {
+router.get('/manage', ensureModerator, async (req, res) => {
   const events = await Event.find().sort({ date: 1 });
   res.render('events-manage', { events, user: req.user });
 });
 
-router.post('/', ensurePoster, async (req, res) => {
+router.post('/', ensureModerator, async (req, res) => {
   const event = new Event({
     title: req.body.title,
     description: req.body.description,
@@ -26,7 +26,7 @@ router.post('/', ensurePoster, async (req, res) => {
   res.redirect('/events/manage');
 });
 
-router.post('/delete/:id', ensurePoster, async (req, res) => {
+router.post('/delete/:id', ensureModerator, async (req, res) => {
   await Event.findByIdAndDelete(req.params.id);
   res.redirect('/events/manage');
 });
