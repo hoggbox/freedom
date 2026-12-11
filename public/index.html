@@ -343,7 +343,7 @@ async function loadEvents(){
     l.innerHTML = upcoming.map(e => {
       const d = new Date(e.start);
       const time = e.allDay ? 'All day' : d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
-      return `<div class="ev">
+      return `<div class="ev" style="cursor:pointer" onclick="showEventDetail('${e._id}')">
         <div class="dt"><small>${d.toLocaleString('default',{month:'short'})}</small><b>${d.getDate()}</b></div>
         <div>
           <h3>${e.title}</h3>
@@ -351,7 +351,23 @@ async function loadEvents(){
         </div>
       </div>`;
     }).join('');
+    window._calendarEvents = upcoming;
   }catch(e){}
+}
+
+function showEventDetail(id){
+  const e = (window._calendarEvents || []).find(x => x._id === id);
+  if(!e) return;
+  const d = new Date(e.start);
+  const time = e.allDay ? 'All day' : d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+  const end = e.end && !e.allDay ? ' – ' + new Date(e.end).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : '';
+  const desc = (e.description || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/^- (.+)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,'<ul>$&</ul>').replace(/\n/g,'<br>');
+  const img = e.image ? `<img src="${e.image}" style="width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-bottom:10px;cursor:pointer" onclick="openImage('${e.image}')">` : '';
+  const m = document.createElement('div');
+  m.className = 'img-modal';
+  m.innerHTML = `<button onclick="this.parentElement.remove()">×</button><div style="background:#fff;border-radius:14px;padding:22px;max-width:380px;width:100%;max-height:85vh;overflow-y:auto"><h3 style="margin:0 0 6px;color:#0c2d4a">${e.title}</h3><p style="color:#5c6b7a;font-size:.88rem;margin:0 0 10px">${time}${end}${e.location ? ' · ' + e.location : ''}</p>${img}<div>${desc}</div></div>`;
+  m.addEventListener('click', ev => { if(ev.target === m) m.remove(); });
+  document.body.appendChild(m);
 }
 
 let newsPage=1, newsData=[], newsIndex=0, newsTimer=null, commentState={};
