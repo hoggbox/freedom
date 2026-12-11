@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prayer Requests</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Fraunces:wght@650&display=swap" rel="stylesheet">
+<style>body{font-family:Outfit,sans-serif;background:#eef2f6;margin:0;color:#1a2332}.top{background:#0c2d4a;color:#fff;padding:14px}.top .w{max-width:900px;margin:0 auto;display:flex;justify-content:space-between}.top a{color:#fff;text-decoration:none;margin-left:12px}.w{max-width:900px;margin:0 auto;padding:0 20px}h1{font-family:Fraunces,serif;color:#0c2d4a}.item{background:#fff;border-radius:10px;padding:14px;margin:10px 0;border:1px solid #e2e8f0}.item h3{margin:0 0 4px}.item p{margin:4px 0;color:#4a5968}.meta{color:#5c6b7a;font-size:.85rem}button{background:#0c2d4a;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;margin-right:4px}</style></head>
+<body><div class="top"><div class="w"><strong>Freedom Church</strong><a href="/dashboard">Dashboard</a></div></div>
+<div class="w"><h1>Prayer Requests</h1>
+<% requests.forEach(r => { %>
+<div class="item"><h3><%= r.anonymous ? 'Anonymous' : (r.name || 'No name') %></h3><p class="meta"><%= r.email || '' %> · <%= new Date(r.createdAt).toLocaleDateString() %> · <%= r.status %></p><p><%= r.request %></p>
+<form action="/prayer/status/<%= r._id %>" method="POST" style="display:inline"><input type="hidden" name="status" value="prayed"><button>Mark Prayed</button></form>
+<form action="/prayer/delete/<%= r._id %>" method="POST" style="display:inline"><button style="background:#c0392b">Delete</button></form></div>
+<% }) %></div></body></html>

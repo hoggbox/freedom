@@ -34,11 +34,23 @@ app.use('/content', require('./routes/content'));
 app.use('/news', require('./routes/news'));
 app.use('/events', require('./routes/events'));
 
-// Calendar page must come before the API mount
+app.get('/staff', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'staff.html'));
+});
+app.get('/gallery', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'gallery.html'));
+});
+app.get('/prayer', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'prayer.html'));
+});
+
+app.use('/staff', require('./routes/staff'));
+app.use('/prayer', require('./routes/prayer'));
+app.use('/gallery', require('./routes/gallery'));
+
 app.get('/calendar', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'calendar.html'));
 });
-
 app.use('/calendar', require('./routes/calendar'));
 
 app.get('/dashboard', (req, res) => {

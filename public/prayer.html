@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prayer Request · Freedom Church</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Fraunces:wght@650&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{font-family:Outfit,sans-serif;background:#f7f3ed;margin:0;color:#1a2332}.top{background:#071f33;color:#fff;padding:14px}.top .w{max-width:600px;margin:0 auto;display:flex;justify-content:space-between}.top a{color:#fff;text-decoration:none}.w{max-width:600px;margin:0 auto;padding:0 20px}h1{font-family:Fraunces,serif;color:#0c2d4a;margin:32px 0 8px}.form{background:#fff;border-radius:14px;padding:24px;margin:20px 0;box-shadow:0 4px 14px rgba(12,45,74,.06)}label{display:block;font-weight:600;margin:10px 0 4px}input,textarea{width:100%;padding:10px;border:1px solid #d0d7e0;border-radius:8px}button{background:#0c2d4a;color:#fff;border:none;padding:12px 20px;border-radius:8px;font-weight:600;cursor:pointer;margin-top:12px}.sent{background:#e8f5e9;color:#2e7d32;padding:14px;border-radius:8px;margin:16px 0}</style></head>
+<body><div class="top"><div class="w"><strong>Freedom Church</strong><a href="/">← Home</a></div></div>
+<div class="w"><h1>Prayer Request</h1><p style="color:#5c6b7a">Share a request with our prayer team. It stays private.</p>
+<div id="msg"></div>
+<form class="form" action="/prayer" method="POST">
+<label>Name (optional)</label><input name="name">
+<label>Email (optional)</label><input type="email" name="email">
+<label>Request</label><textarea name="request" rows="5" required></textarea>
+<label><input type="checkbox" name="anonymous"> Keep my name private</label>
+<button>Submit</button></form></div>
+<script>if(new URLSearchParams(location.search).get('sent'))document.getElementById('msg').innerHTML='<div class="sent">Your request has been received. We will be praying.</div>';</script></body></html>
