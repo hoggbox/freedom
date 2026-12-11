@@ -45,7 +45,17 @@
     .detail-modal .meta { color: #5c6b7a; font-size: .88rem; margin-bottom: 8px; }
     .detail-modal ul { margin: 6px 0 0; padding-left: 18px; }
     #detail-img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; cursor: pointer; }
-    @media (max-width: 700px) { .event-tip { display: none !important; } }
+    @media (max-width: 700px) {
+      .wrap { padding: 0 10px; }
+      .grid { gap: 2px; }
+      .day { min-height: 60px; padding: 3px; font-size: .8rem; }
+      .day-num { font-size: .75rem; }
+      .event { font-size: .65rem; padding: 1px 3px; }
+      .cal-header { gap: 8px; }
+      .cal-header button { padding: 6px 10px; font-size: .85rem; }
+      h1 { font-size: 1.5rem; margin: 16px 0 10px; }
+      .event-tip { display: none !important; }
+    }
   </style>
 </head>
 <body>
