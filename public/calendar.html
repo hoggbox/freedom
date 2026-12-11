@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar · Freedom Church</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Fraunces:wght@650&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Outfit, system-ui, sans-serif; background: #eef2f6; margin: 0; color: #1a2332; }
+    .topbar { background: #0c2d4a; color: #fff; padding: 14px 0; }
+    .topbar .wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #fff; text-decoration: none; font-weight: 500; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+    h1 { font-family: Fraunces, Georgia, serif; color: #0c2d4a; margin: 24px 0 16px; }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .cal-header button { background: #0c2d4a; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .day-name { text-align: center; font-weight: 600; font-size: .85rem; color: #5c6b7a; padding: 8px 0; }
+    .day { background: #fff; min-height: 100px; border-radius: 8px; padding: 6px; border: 1px solid #e2e8f0; cursor: pointer; position: relative; }
+    .day.other { background: #f8fafc; color: #9aa5b3; }
+    .day.today { border: 2px solid #d4a017; }
+    .day-num { font-weight: 600; font-size: .85rem; margin-bottom: 4px; }
+    .event { font-size: .75rem; padding: 2px 6px; border-radius: 4px; margin-bottom: 2px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; position: relative; }
+    .event-tip { display: none; position: absolute; left: 0; top: 100%; z-index: 20; background: #fff; color: #1a2332; border-radius: 10px; padding: 12px 14px; min-width: 220px; max-width: 280px; box-shadow: 0 8px 24px rgba(0,0,0,.15); border: 1px solid #e2e8f0; font-size: .85rem; line-height: 1.45; }
+    .event:hover .event-tip { display: block; }
+    .event-tip strong { display: block; margin-bottom: 4px; color: #0c2d4a; }
+    .event-tip .meta { color: #5c6b7a; font-size: .8rem; margin-bottom: 6px; }
+    .event-tip ul { margin: 4px 0 0; padding-left: 18px; }
+    .event-tip img { width: 100%; max-height: 80px; object-fit: cover; border-radius: 4px; margin-bottom: 6px; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 14px; padding: 24px; width: 100%; max-width: 420px; position: relative; }
+    .modal-box h3 { margin: 0 0 14px; color: #0c2d4a; }
+    .modal-box .close { position: absolute; top: 12px; right: 14px; background: none; border: none; font-size: 1.4rem; cursor: pointer; color: #5c6b7a; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; font-size: .88rem; }
+    input, textarea, select { width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #d0d7e0; border-radius: 6px; font-family: inherit; }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-row button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .btn-save { background: #0c2d4a; color: #fff; }
+    .btn-cancel { background: #e2e8f0; }
+    .btn-del { background: #c0392b; color: #fff; }
+    .auth-note { font-size: .85rem; color: #5c6b7a; margin-bottom: 12px; }
+    .detail-modal .modal-box { max-width: 360px; }
+    .detail-modal .meta { color: #5c6b7a; font-size: .88rem; margin-bottom: 8px; }
+    .detail-modal ul { margin: 6px 0 0; padding-left: 18px; }
+    #detail-img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; cursor: pointer; }
+    @media (max-width: 700px) { .event-tip { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="topbar"><div class="wrap"><strong>Freedom Church</strong><a href="/">← Home</a></div></div>
+  <div class="wrap">
+    <h1>Calendar</h1>
+    <div class="auth-note" id="auth-note"></div>
+    <div class="cal-header">
+      <button onclick="changeMonth(-1)">←</button>
+      <h2 id="month-label" style="margin:0"></h2>
+      <button onclick="changeMonth(1)">→</button>
+    </div>
+    <div class="grid" id="day-names"></div>
+    <div class="grid" id="days"></div>
+  </div>
+
+  <div class="modal" id="edit-modal">
+    <div class="modal-box">
+      <h3 id="modal-title">Add Event</h3>
+      <form id="event-form" enctype="multipart/form-data">
+        <input type="hidden" id="event-id">
+        <label>Title</label>
+        <input type="text" id="ev-title" name="title" required>
+        <label>Date</label>
+        <input type="date" id="ev-date" name="date" required>
+        <label>Time (optional)</label>
+        <input type="time" id="ev-time" name="time">
+        <label>End Time (optional)</label>
+        <input type="time" id="ev-end" name="endTime">
+        <label>Location</label>
+        <input type="text" id="ev-location" name="location">
+        <label>Description</label>
+        <textarea id="ev-desc" name="description" rows="3"></textarea>
+        <label>Image (optional)</label>
+        <input type="file" id="ev-image" name="image" accept="image/*">
+        <label>Color</label>
+        <input type="color" id="ev-color" name="color" value="#0c2d4a">
+        <div class="btn-row">
+          <button type="button" class="btn-cancel" onclick="closeEdit()">Cancel</button>
+          <button type="submit" class="btn-save">Save</button>
+        </div>
+        <div class="btn-row" id="del-row" style="display:none">
+          <button type="button" class="btn-del" onclick="deleteEvent()">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal detail-modal" id="detail-modal">
+    <div class="modal-box">
+      <button class="close" onclick="closeDetail()">×</button>
+      <h3 id="detail-title"></h3>
+      <div class="meta" id="detail-meta"></div>
+      <img id="detail-img" alt="" style="display:none">
+      <div id="detail-desc"></div>
+    </div>
+  </div>
+
+  <script>
+    let current = new Date();
+    let events = [];
+    let isMod = false;
+
+    function formatDesc(text) {
+      if (!text) return '';
+      return text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/^- (.+)$/gm, '<li>$1</li>')
+        .replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function openImage(src) {
+      const m = document.createElement('div');
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px';
+      m.innerHTML = `<button onclick="this.parentElement.remove()" style="position:absolute;top:12px;right:14px;background:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:1.3rem;cursor:pointer">×</button><img src="${src}" style="max-width:95%;max-height:90vh;border-radius:8px">`;
+      m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+      document.body.appendChild(m);
+    }
+
+    async function checkAuth() {
+      try {
+        const data = await (await fetch('/auth/me')).json();
+        isMod = data.loggedIn && (data.role === 'moderator' || data.email === 'imhoggbox@gmail.com');
+        document.getElementById('auth-note').textContent = isMod ? 'Click a day to add an event, or click an event to edit it.' : '';
+      } catch (e) {}
+    }
+
+    async function loadEvents() {
+      try { events = await (await fetch('/calendar/events')).json(); } catch (e) { events = []; }
+      render();
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function render() {
+      const year = current.getFullYear();
+      const month = current.getMonth();
+      document.getElementById('month-label').textContent = current.toLocaleString('default', { month: 'long', year: 'numeric' });
+      document.getElementById('day-names').innerHTML = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(n => `<div class="day-name">${n}</div>`).join('');
+
+      const first = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prevDays = new Date(year, month, 0).getDate();
+      const today = new Date();
+      let html = '';
+
+      for (let i = 0; i < first; i++) {
+        html += `<div class="day other"><div class="day-num">${prevDays - first + 1 + i}</div></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === d;
+        const dayEvents = events.filter(e => e.start && e.start.startsWith(dateStr));
+        html += `<div class="day ${isToday ? 'today' : ''}" onclick="openAdd('${dateStr}')">
+          <div class="day-num">${d}</div>
+          ${dayEvents.map(e => {
+            const timeStr = e.allDay ? 'All day' : (formatTime(e.start) + (e.end ? ' – ' + formatTime(e.end) : ''));
+            const imgHtml = e.image ? `<img src="${e.image}" alt="">` : '';
+            const tip = `<div class="event-tip">${imgHtml}<strong>${e.title}</strong><div class="meta">${timeStr}${e.location ? ' · ' + e.location : ''}</div><div style="margin-top:4px">${formatDesc(e.description || '')}</div></div>`;
+            return `<div class="event" style="background:${e.color || '#0c2d4a'}" onclick="event.stopPropagation();${isMod ? `openEdit('${e._id}')` : `showDetail('${e._id}')`}">${e.title}${tip}</div>`;
+          }).join('')}
+        </div>`;
+      }
+      document.getElementById('days').innerHTML = html;
+    }
+
+    function changeMonth(delta) { current.setMonth(current.getMonth() + delta); render(); }
+
+    function showDetail(id) {
+      const e = events.find(x => x._id === id);
+      if (!e) return;
+      document.getElementById('detail-title').textContent = e.title;
+      const timeStr = e.allDay ? 'All day' : (formatTime(e.start) + (e.end ? ' – ' + formatTime(e.end) : ''));
+      document.getElementById('detail-meta').textContent = timeStr + (e.location ? ' · ' + e.location : '');
+      const imgEl = document.getElementById('detail-img');
+      if (e.image) {
+        imgEl.src = e.image;
+        imgEl.style.display = 'block';
+        imgEl.onclick = function() { openImage(e.image); };
+      } else {
+        imgEl.style.display = 'none';
+        imgEl.src = '';
+      }
+      document.getElementById('detail-desc').innerHTML = formatDesc(e.description || '');
+      document.getElementById('detail-modal').classList.add('open');
+    }
+
+    function closeDetail() { document.getElementById('detail-modal').classList.remove('open'); }
+
+    function openAdd(dateStr) {
+      if (!isMod) return;
+      document.getElementById('modal-title').textContent = 'Add Event';
+      document.getElementById('event-id').value = '';
+      document.getElementById('ev-title').value = '';
+      document.getElementById('ev-date').value = dateStr;
+      document.getElementById('ev-time').value = '';
+      document.getElementById('ev-end').value = '';
+      document.getElementById('ev-location').value = '';
+      document.getElementById('ev-desc').value = '';
+      document.getElementById('ev-image').value = '';
+      document.getElementById('ev-color').value = '#0c2d4a';
+      document.getElementById('del-row').style.display = 'none';
+      document.getElementById('edit-modal').classList.add('open');
+    }
+
+    function openEdit(id) {
+      if (!isMod) return;
+      const e = events.find(x => x._id === id);
+      if (!e) return;
+      document.getElementById('modal-title').textContent = 'Edit Event';
+      document.getElementById('event-id').value = e._id;
+      document.getElementById('ev-title').value = e.title;
+      const start = new Date(e.start);
+      document.getElementById('ev-date').value = start.toISOString().slice(0,10);
+      document.getElementById('ev-time').value = e.allDay ? '' : start.toTimeString().slice(0,5);
+      document.getElementById('ev-end').value = e.end && !e.allDay ? new Date(e.end).toTimeString().slice(0,5) : '';
+      document.getElementById('ev-location').value = e.location || '';
+      document.getElementById('ev-desc').value = e.description || '';
+      document.getElementById('ev-image').value = '';
+      document.getElementById('ev-color').value = e.color || '#0c2d4a';
+      document.getElementById('del-row').style.display = 'block';
+      document.getElementById('edit-modal').classList.add('open');
+    }
+
+    function closeEdit() { document.getElementById('edit-modal').classList.remove('open'); }
+
+    document.getElementById('event-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('event-id').value;
+      const form = document.getElementById('event-form');
+      const formData = new FormData(form);
+      const date = formData.get('date');
+      const time = formData.get('time');
+      const endTime = formData.get('endTime');
+      const start = time ? `${date}T${time}:00` : `${date}T00:00:00`;
+      const end = endTime ? `${date}T${endTime}:00` : start;
+      formData.set('start', start);
+      formData.set('end', end);
+      formData.set('allDay', !time ? 'on' : '');
+      const url = id ? `/calendar/edit/${id}` : '/calendar';
+      await fetch(url, { method: 'POST', body: formData });
+      closeEdit();
+      loadEvents();
+    };
+
+    async function deleteEvent() {
+      const id = document.getElementById('event-id').value;
+      if (!id || !confirm('Delete this event?')) return;
+      await fetch(`/calendar/delete/${id}`, { method: 'POST' });
+      closeEdit();
+      loadEvents();
+    }
+
+    render();
+    checkAuth();
+    loadEvents();
+  </script>
+</body>
+</html>

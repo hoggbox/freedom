@@ -131,7 +131,7 @@ footer a:hover{color:var(--gold-light)}
    <li><a href="#visit">Plan a visit</a></li>
    <li><a href="#kids">Kids &amp; youth</a></li>
    <li><a href="#ministries">Ministries</a></li>
-   <li><a href="#events">Events</a></li>
+   <li><a href="/calendar">Events</a></li>
    <li><a href="#news">News</a></li>
    <li><a href="https://www.youtube.com/@freedomchurchmilledgeville">Watch</a></li>
    <li><a href="#night-to-shine">Night to Shine</a></li>
@@ -202,8 +202,9 @@ footer a:hover{color:var(--gold-light)}
 
 <section id="events" class="section-warm"><div class="wrap">
  <h2>Coming up</h2>
- <p class="intro">Gatherings in December. Everyone is welcome.</p>
+ <p class="intro">The next few things on the calendar.</p>
  <div id="events-list"></div>
+ <p style="margin-top:16px"><a href="/calendar" style="color:#0c2d4a;font-weight:600">View all events →</a></p>
 </div></section>
 
 <section id="news" class="section-sand">
@@ -329,12 +330,28 @@ async function loadMinistries(){
 }
 
 async function loadEvents(){
- try{
-  const events=await (await fetch('/events')).json();
-  const l=document.getElementById('events-list');
-  if(!l)return;
-  l.innerHTML=events.length?events.map(e=>{const d=new Date(e.date);return `<div class="ev"><div class="dt"><small>${d.toLocaleString('default',{month:'short'})}</small><b>${d.getDate()}</b></div><div><h3>${e.title}</h3><p>${e.time||''}${e.location?' · '+e.location:''}</p></div></div>`;}).join(''):'<p>No upcoming events.</p>';
- }catch(e){}
+  try{
+    const events = await (await fetch('/calendar/events')).json();
+    const l = document.getElementById('events-list');
+    if(!l) return;
+    const now = new Date();
+    const upcoming = events
+      .filter(e => new Date(e.start) >= now)
+      .sort((a,b) => new Date(a.start) - new Date(b.start))
+      .slice(0, 5);
+    if(!upcoming.length){ l.innerHTML = '<p>Nothing scheduled right now.</p>'; return; }
+    l.innerHTML = upcoming.map(e => {
+      const d = new Date(e.start);
+      const time = e.allDay ? 'All day' : d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+      return `<div class="ev">
+        <div class="dt"><small>${d.toLocaleString('default',{month:'short'})}</small><b>${d.getDate()}</b></div>
+        <div>
+          <h3>${e.title}</h3>
+          <p>${time}${e.location ? ' · ' + e.location : ''}</p>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){}
 }
 
 let newsPage=1, newsData=[], newsIndex=0, newsTimer=null, commentState={};

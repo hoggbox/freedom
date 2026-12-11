@@ -35,7 +35,7 @@
     <% if (user.role === 'moderator' || user.email === 'imhoggbox@gmail.com') { %>
       <a href="/content/manage">Content</a>
       <a href="/news/manage">News</a>
-      <a href="/events/manage">Events</a>
+      <a href="/calendar/manage">Calendar</a>
     <% } %>
     <% if (user.email === 'imhoggbox@gmail.com') { %>
       <a href="/admin">Users</a>
@@ -50,7 +50,7 @@
       <% if (user.role === 'moderator' || user.email === 'imhoggbox@gmail.com') { %>
         <a class="card" href="/content/manage"><div class="icon">✏️</div><h3>Edit Site Content</h3><p>Update text and cards across the website.</p></a>
         <a class="card" href="/news/manage"><div class="icon">📰</div><h3>Manage News</h3><p>Post, edit, or remove news articles.</p></a>
-        <a class="card" href="/events/manage"><div class="icon">📅</div><h3>Manage Events</h3><p>Add or update upcoming events.</p></a>
+        <a class="card" href="/calendar/manage"><div class="icon">📆</div><h3>Manage Calendar</h3><p>Add or edit events on the church calendar.</p></a>
       <% } %>
       <% if (user.email === 'imhoggbox@gmail.com') { %>
         <a class="card" href="/admin"><div class="icon">👥</div><h3>User Management</h3><p>Search, ban, delete, and change roles.</p></a>

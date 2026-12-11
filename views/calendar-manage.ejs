@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Calendar · Freedom Church</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Fraunces:wght@650&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Outfit, system-ui, sans-serif; background: #eef2f6; margin: 0; color: #1a2332; }
+    .topbar { background: #0c2d4a; color: #fff; padding: 14px 0; }
+    .topbar .wrap { max-width: 960px; margin: 0 auto; padding: 0 22px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #fff; text-decoration: none; font-weight: 500; margin-left: 16px; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 22px; }
+    h1 { font-family: Fraunces, Georgia, serif; color: #0c2d4a; font-size: 1.9rem; margin: 28px 0 6px; }
+    .panel { background: #fff; border-radius: 14px; padding: 22px; margin-bottom: 18px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(12,45,74,.04); }
+    .panel h2 { margin: 0 0 14px; font-size: 1.1rem; color: #0c2d4a; border-bottom: 2px solid #d4a017; padding-bottom: 6px; display: inline-block; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; font-size: .9rem; }
+    input, textarea, select { width: 100%; padding: 10px; margin-bottom: 4px; border: 1px solid #d0d7e0; border-radius: 8px; font-family: inherit; background: #f9fafb; }
+    .hint { font-size: .8rem; color: #5c6b7a; margin: 0 0 12px; }
+    button { background: #0c2d4a; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-end; }
+    .filters .field { flex: 1; min-width: 140px; }
+    .filters label { font-size: .8rem; margin-bottom: 2px; }
+    .filters input, .filters select { margin-bottom: 0; }
+    .filters button { padding: 10px 14px; }
+    .item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+    .item-header { display: flex; justify-content: space-between; align-items: center; }
+    .item h3 { margin: 0 0 2px; font-size: 1.02rem; color: #0c2d4a; }
+    .item p { margin: 0; color: #5c6b7a; font-size: .88rem; }
+    .btn-row { display: flex; gap: 6px; }
+    .btn-edit { background: #d4a017; color: #0c2d4a; padding: 5px 10px; font-size: .82rem; border-radius: 6px; }
+    .btn-del { background: #c0392b; padding: 5px 10px; font-size: .82rem; border-radius: 6px; }
+    .edit-form { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d0d7e0; }
+    .edit-form.open { display: block; }
+    .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: middle; margin-right: 6px; background: #0c2d4a; }
+    .thumb { max-width: 120px; border-radius: 6px; margin: 8px 0; display: block; border: 1px solid #e2e8f0; }
+    .img-options { margin: 8px 0 12px; font-size: .88rem; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .pager { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+    .pager a, .pager span { padding: 8px 12px; border-radius: 6px; text-decoration: none; }
+    .pager a { background: #fff; border: 1px solid #d0d7e0; color: #0c2d4a; }
+    .pager span { background: #0c2d4a; color: #fff; }
+    .count { color: #5c6b7a; font-size: .88rem; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="topbar"><div class="wrap"><strong>Freedom Church</strong><div><a href="/calendar">View Calendar</a><a href="/dashboard">Dashboard</a></div></div></div>
+  <div class="wrap">
+    <h1>Manage Calendar</h1>
+
+    <div class="panel">
+      <h2>Add Event</h2>
+      <form action="/calendar" method="POST" enctype="multipart/form-data">
+        <label>Title</label>
+        <input type="text" name="title" required>
+        <label>Start</label>
+        <input type="datetime-local" name="start" required>
+        <label>End (optional)</label>
+        <input type="datetime-local" name="end">
+        <label>Location</label>
+        <input type="text" name="location">
+        <label>Description</label>
+        <textarea name="description" rows="3"></textarea>
+        <p class="hint">Supports **bold**, *italic*, and - bullets. Press Enter for line breaks.</p>
+        <label>Image (optional)</label>
+        <input type="file" name="image" accept="image/*">
+        <label>Color</label>
+        <input type="color" name="color" value="#0c2d4a">
+        <label><input type="checkbox" name="allDay"> All day</label>
+        <button type="submit">Add Event</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Events</h2>
+      <form class="filters" method="GET" action="/calendar/manage">
+        <div class="field">
+          <label>Filter</label>
+          <select name="filter">
+            <option value="upcoming" <%= filter==='upcoming'?'selected':'' %>>Upcoming</option>
+            <option value="past" <%= filter==='past'?'selected':'' %>>Past</option>
+            <option value="today" <%= filter==='today'?'selected':'' %>>Today</option>
+            <option value="all" <%= filter==='all'?'selected':'' %>>All</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Search</label>
+          <input type="text" name="q" value="<%= search %>" placeholder="Title">
+        </div>
+        <div class="field">
+          <label>From</label>
+          <input type="date" name="from" value="<%= dateFrom %>">
+        </div>
+        <div class="field">
+          <label>To</label>
+          <input type="date" name="to" value="<%= dateTo %>">
+        </div>
+        <button type="submit">Apply</button>
+      </form>
+
+      <p class="count"><%= total %> event<%= total === 1 ? '' : 's' %></p>
+
+      <% if (!events.length) { %><p style="color:#5c6b7a">No events match.</p><% } %>
+      <% events.forEach(function(e) { %>
+        <div class="item">
+          <div class="item-header">
+            <div>
+              <h3><span class="swatch" data-color="<%= e.color || '#0c2d4a' %>"></span><%= e.title %></h3>
+              <p><%= new Date(e.start).toLocaleString() %><% if (e.location) { %> · <%= e.location %><% } %></p>
+              <% if (e.image) { %><img class="thumb" src="<%= e.image %>" alt=""><% } %>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-edit" onclick="toggleEdit('<%= e._id %>')">Edit</button>
+              <form action="/calendar/delete/<%= e._id %>" method="POST" style="display:inline">
+                <button class="btn-del" type="submit">Delete</button>
+              </form>
+            </div>
+          </div>
+          <form class="edit-form" id="edit-<%= e._id %>" action="/calendar/edit/<%= e._id %>" method="POST" enctype="multipart/form-data">
+            <label>Title</label>
+            <input type="text" name="title" value="<%= e.title %>" required>
+            <label>Start</label>
+            <input type="datetime-local" name="start" value="<%= e.start ? new Date(e.start).toISOString().slice(0,16) : '' %>">
+            <label>End</label>
+            <input type="datetime-local" name="end" value="<%= e.end ? new Date(e.end).toISOString().slice(0,16) : '' %>">
+            <label>Location</label>
+            <input type="text" name="location" value="<%= e.location || '' %>">
+            <label>Description</label>
+            <textarea name="description" rows="3"><%= e.description || '' %></textarea>
+            <p class="hint">Supports **bold**, *italic*, and - bullets. Press Enter for line breaks.</p>
+            <% if (e.image) { %>
+              <div class="img-options">
+                <strong>Current image</strong><br>
+                <img class="thumb" src="<%= e.image %>" alt="">
+                <label><input type="checkbox" name="removeImage" value="1"> Remove this image</label>
+              </div>
+            <% } %>
+            <label>Add / Replace Image</label>
+            <input type="file" name="image" accept="image/*">
+            <label>Color</label>
+            <input type="color" name="color" value="<%= e.color || '#0c2d4a' %>">
+            <label><input type="checkbox" name="allDay" <%= e.allDay ? 'checked' : '' %>> All day</label>
+            <button type="submit">Save</button>
+          </form>
+        </div>
+      <% }) %>
+
+      <% if (totalPages > 1) { %>
+        <div class="pager">
+          <% if (page > 1) { %><a href="?page=<%= page-1 %>&filter=<%= filter %>&q=<%= search %>&from=<%= dateFrom %>&to=<%= dateTo %>">← Prev</a><% } %>
+          <span>Page <%= page %> of <%= totalPages %></span>
+          <% if (page < totalPages) { %><a href="?page=<%= page+1 %>&filter=<%= filter %>&q=<%= search %>&from=<%= dateFrom %>&to=<%= dateTo %>">Next →</a><% } %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.swatch').forEach(function(el) {
+      el.style.backgroundColor = el.getAttribute('data-color');
+    });
+    function toggleEdit(id) {
+      document.getElementById('edit-' + id).classList.toggle('open');
+    }
+  </script>
+</body>
+</html>
