@@ -9,30 +9,30 @@
     * { box-sizing: border-box; }
     body { font-family: Outfit, system-ui, sans-serif; background: #eef2f6; margin: 0; color: #1a2332; }
     .topbar { background: #0c2d4a; color: #fff; padding: 14px 0; }
-    .topbar .wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; }
     .topbar a { color: #fff; text-decoration: none; font-weight: 500; }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
-    h1 { font-family: Fraunces, Georgia, serif; color: #0c2d4a; margin: 24px 0 16px; }
-    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .cal-header button { background: #0c2d4a; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
-    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-    .day-name { text-align: center; font-weight: 600; font-size: .85rem; color: #5c6b7a; padding: 8px 0; }
-    .day { background: #fff; min-height: 100px; border-radius: 8px; padding: 6px; border: 1px solid #e2e8f0; cursor: pointer; position: relative; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+    h1 { font-family: Fraunces, Georgia, serif; color: #0c2d4a; margin: 20px 0 12px; font-size: clamp(1.4rem, 4vw, 1.9rem); }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .cal-header button { background: #0c2d4a; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: .9rem; }
+    #month-label { font-size: clamp(1rem, 3vw, 1.3rem); margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; width: 100%; }
+    .day-name { text-align: center; font-weight: 600; font-size: clamp(.65rem, 2vw, .85rem); color: #5c6b7a; padding: 6px 0; }
+    .day { background: #fff; min-height: 80px; border-radius: 6px; padding: 4px; border: 1px solid #e2e8f0; cursor: pointer; position: relative; overflow: hidden; }
     .day.other { background: #f8fafc; color: #9aa5b3; }
     .day.today { border: 2px solid #d4a017; }
-    .day-num { font-weight: 600; font-size: .85rem; margin-bottom: 4px; }
-    .event { font-size: .75rem; padding: 2px 6px; border-radius: 4px; margin-bottom: 2px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; position: relative; }
-    .event-tip { display: none; position: absolute; left: 0; top: 100%; z-index: 20; background: #fff; color: #1a2332; border-radius: 10px; padding: 12px 14px; min-width: 220px; max-width: 280px; box-shadow: 0 8px 24px rgba(0,0,0,.15); border: 1px solid #e2e8f0; font-size: .85rem; line-height: 1.45; }
+    .day-num { font-weight: 600; font-size: clamp(.7rem, 2vw, .85rem); margin-bottom: 2px; }
+    .event { font-size: clamp(.55rem, 1.6vw, .75rem); padding: 1px 3px; border-radius: 3px; margin-bottom: 2px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    .event-tip { display: none; position: absolute; left: 0; top: 100%; z-index: 20; background: #fff; color: #1a2332; border-radius: 10px; padding: 10px 12px; min-width: 200px; max-width: 260px; box-shadow: 0 8px 24px rgba(0,0,0,.15); border: 1px solid #e2e8f0; font-size: .85rem; line-height: 1.4; }
     .event:hover .event-tip { display: block; }
     .event-tip strong { display: block; margin-bottom: 4px; color: #0c2d4a; }
-    .event-tip .meta { color: #5c6b7a; font-size: .8rem; margin-bottom: 6px; }
-    .event-tip ul { margin: 4px 0 0; padding-left: 18px; }
-    .event-tip img { width: 100%; max-height: 80px; object-fit: cover; border-radius: 4px; margin-bottom: 6px; }
+    .event-tip .meta { color: #5c6b7a; font-size: .8rem; margin-bottom: 4px; }
+    .event-tip img { width: 100%; max-height: 70px; object-fit: cover; border-radius: 4px; margin-bottom: 6px; }
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
     .modal.open { display: flex; }
-    .modal-box { background: #fff; border-radius: 14px; padding: 24px; width: 100%; max-width: 420px; position: relative; }
-    .modal-box h3 { margin: 0 0 14px; color: #0c2d4a; }
-    .modal-box .close { position: absolute; top: 12px; right: 14px; background: none; border: none; font-size: 1.4rem; cursor: pointer; color: #5c6b7a; }
+    .modal-box { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 400px; position: relative; max-height: 90vh; overflow-y: auto; }
+    .modal-box h3 { margin: 0 0 12px; color: #0c2d4a; }
+    .modal-box .close { position: absolute; top: 10px; right: 12px; background: none; border: none; font-size: 1.4rem; cursor: pointer; color: #5c6b7a; }
     label { display: block; font-weight: 600; margin-bottom: 4px; font-size: .88rem; }
     input, textarea, select { width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #d0d7e0; border-radius: 6px; font-family: inherit; }
     .btn-row { display: flex; gap: 8px; margin-top: 8px; }
@@ -40,20 +40,12 @@
     .btn-save { background: #0c2d4a; color: #fff; }
     .btn-cancel { background: #e2e8f0; }
     .btn-del { background: #c0392b; color: #fff; }
-    .auth-note { font-size: .85rem; color: #5c6b7a; margin-bottom: 12px; }
-    .detail-modal .modal-box { max-width: 360px; }
-    .detail-modal .meta { color: #5c6b7a; font-size: .88rem; margin-bottom: 8px; }
-    .detail-modal ul { margin: 6px 0 0; padding-left: 18px; }
-    #detail-img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; cursor: pointer; }
-    @media (max-width: 700px) {
-      .wrap { padding: 0 10px; }
-      .grid { gap: 2px; }
-      .day { min-height: 60px; padding: 3px; font-size: .8rem; }
-      .day-num { font-size: .75rem; }
-      .event { font-size: .65rem; padding: 1px 3px; }
-      .cal-header { gap: 8px; }
-      .cal-header button { padding: 6px 10px; font-size: .85rem; }
-      h1 { font-size: 1.5rem; margin: 16px 0 10px; }
+    .auth-note { font-size: .85rem; color: #5c6b7a; margin-bottom: 10px; }
+    #detail-img { width: 100%; max-height: 160px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; cursor: pointer; }
+    @media (max-width: 600px) {
+      .day { min-height: 52px; padding: 2px; }
+      .day-num { font-size: .7rem; }
+      .event { font-size: .55rem; padding: 1px 2px; }
       .event-tip { display: none !important; }
     }
   </style>
@@ -65,7 +57,7 @@
     <div class="auth-note" id="auth-note"></div>
     <div class="cal-header">
       <button onclick="changeMonth(-1)">←</button>
-      <h2 id="month-label" style="margin:0"></h2>
+      <h2 id="month-label"></h2>
       <button onclick="changeMonth(1)">→</button>
     </div>
     <div class="grid" id="day-names"></div>
