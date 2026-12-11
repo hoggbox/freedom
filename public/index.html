@@ -13,7 +13,7 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--cream);color:var(--ink);font:400 17px/1.65 Outfit,system-ui,sans-serif}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;line-height:1.15;margin:0 0 .5em}
-h1{font-size:clamp(2.8rem,7vw,4.8rem)}h2{font-size:clamp(2rem,4.5vw,2.9rem)}h3{font-size:1.4rem}
+h1{font-size:clamp(2.6rem,6.5vw,4.4rem)}h2{font-size:clamp(2rem,4.5vw,2.9rem)}h3{font-size:1.4rem}
 p{margin:0 0 1em}a{color:inherit;text-decoration:none}
 .wrap{max-width:1160px;margin:0 auto;padding:0 22px}
 .btn{display:inline-block;padding:.85em 1.5em;border-radius:999px;background:var(--navy);color:#fff;font-weight:600;font-size:.95rem;border:2px solid var(--navy)}
@@ -24,7 +24,11 @@ p{margin:0 0 1em}a{color:inherit;text-decoration:none}
 .btn.ghost:hover{background:#fff;color:var(--navy)}
 .row{display:flex;gap:14px;flex-wrap:wrap}
 .top{background:var(--navy-deep);color:#fff;font-size:.88rem}
-.top .wrap{display:flex;justify-content:space-between;padding:8px 22px;flex-wrap:wrap;gap:8px}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;padding:8px 22px;flex-wrap:wrap;gap:10px}
+.socials{display:flex;align-items:center;gap:10px}
+.socials a{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.12);transition:background .2s}
+.socials a:hover{background:rgba(255,255,255,.25)}
+.socials svg{width:16px;height:16px;fill:#fff}
 header.site{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--sand);box-shadow:0 1px 6px rgba(12,45,74,.05)}
 header.site .wrap{display:flex;align-items:center;height:74px;gap:16px}
 .brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
@@ -37,17 +41,35 @@ nav{display:flex;align-items:center;margin-left:auto;gap:6px}
 .auth-nav{margin-left:10px;padding-left:12px;border-left:1px solid var(--sand)}
 .auth-nav a{color:var(--navy);font-weight:600}
 .burger{display:none;background:none;border:1.5px solid #ddd;border-radius:8px;padding:7px 11px;font-weight:600;cursor:pointer}
-@media(max-width:1020px){.burger{display:block;margin-left:auto}nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border-bottom:1px solid var(--sand);flex-direction:column;padding:14px 20px 22px}nav.open{display:flex}.main-nav,.auth-nav{flex-direction:column;align-items:stretch;border:none;margin:0;padding:0}.auth-nav{margin-top:10px;padding-top:10px;border-top:1px solid var(--sand)}}
-.hero{background:linear-gradient(145deg,var(--navy) 0%,var(--navy-mid) 100%);color:#fff;padding:80px 0 90px}
-.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:50px;align-items:center}
-.hero p.lead{font-size:1.2rem;color:#d4e4f0;max-width:36em}
-.tag{font-weight:600;color:var(--gold-light);letter-spacing:.5px;margin-bottom:.7em;font-size:.95rem}
-.arch{background:#fff;color:var(--ink);border-radius:24px 24px 16px 16px;border:5px solid var(--gold);padding:64px 32px 32px;text-align:center;max-width:390px;margin:0 auto;box-shadow:0 12px 40px rgba(0,0,0,.15)}
-.arch h2{color:var(--navy);font-size:1.8rem}
+@media(max-width:1020px){
+  .burger{display:block;margin-left:auto}
+  nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border-bottom:1px solid var(--sand);flex-direction:column;padding:14px 20px 22px}
+  nav.open{display:flex}
+  .main-nav,.auth-nav{flex-direction:column;align-items:stretch;border:none;margin:0;padding:0}
+  .auth-nav{margin-top:10px;padding-top:10px;border-top:1px solid var(--sand)}
+  .socials-mobile{display:flex;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--sand)}
+}
+.hero{position:relative;color:#fff;min-height:78vh;display:flex;align-items:center;overflow:hidden}
+.hero-slides{position:absolute;inset:0;z-index:0}
+.hero-slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.hero-slides img.active{opacity:1}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,31,51,.72) 0%,rgba(7,31,51,.35) 50%,rgba(7,31,51,.15) 100%);z-index:1}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:50px;align-items:center;padding:60px 22px}
+.hero p.lead{font-size:1.15rem;color:#e8f0f6;max-width:36em}
+.tag{font-weight:600;color:var(--gold-light);letter-spacing:.5px;margin-bottom:.6em;font-size:.95rem}
+.arch{background:rgba(255,255,255,.96);color:var(--ink);border-radius:24px 24px 16px 16px;border:5px solid var(--gold);padding:48px 28px 28px;text-align:center;max-width:380px;margin:0 auto;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.arch h2{color:var(--navy);font-size:1.7rem}
 .time{padding:12px 0;border-top:1px solid #eee}
-.time b{display:block;font-family:Fraunces,serif;font-size:2rem;color:var(--navy)}
-.time span{color:var(--muted);font-size:.92rem}
-@media(max-width:840px){.hero .wrap{grid-template-columns:1fr;gap:36px}}
+.time b{display:block;font-family:Fraunces,serif;font-size:1.9rem;color:var(--navy)}
+.time span{color:var(--muted);font-size:.9rem}
+.dots{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
+.dots span{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.4);cursor:pointer}
+.dots span.active{background:#fff}
+@media(max-width:840px){
+  .hero{min-height:auto}
+  .hero .wrap{grid-template-columns:1fr;gap:28px;padding:48px 22px 60px}
+  .hero-overlay{background:linear-gradient(180deg,rgba(7,31,51,.55) 0%,rgba(7,31,51,.4) 100%)}
+}
 section{padding:72px 0}
 .section-warm{background:var(--warm)}
 .section-sand{background:var(--sand)}
@@ -92,7 +114,14 @@ footer a:hover{color:var(--gold-light)}
 <body>
 <div class="top"><div class="wrap">
  <span>Sunday small groups 9:45 AM &nbsp;|&nbsp; Worship 11:00 AM</span>
- <span><a href="tel:+14784527694">478-452-7694</a> &nbsp;|&nbsp; <a href="https://www.google.com/maps/dir/?api=1&destination=500+Underwood+Rd,+Milledgeville,+GA+31061">500 Underwood Rd</a></span>
+ <div class="socials">
+  <a href="https://www.facebook.com/freedomchurchmilledgeville" target="_blank" aria-label="Facebook" title="Facebook">
+   <svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg>
+  </a>
+  <a href="https://www.youtube.com/@freedomchurchmilledgeville" target="_blank" aria-label="YouTube" title="YouTube">
+   <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.8 15.5v-7l6.3 3.5-6.3 3.5z"/></svg>
+  </a>
+ </div>
 </div></div>
 
 <header class="site"><div class="wrap">
@@ -111,28 +140,45 @@ footer a:hover{color:var(--gold-light)}
    <li><a class="btn gold" href="https://freedomchurchmilledgeville.churchcenter.com/giving">Give</a></li>
   </ul>
   <ul class="auth-nav" id="auth-nav"></ul>
+  <div class="socials-mobile" style="display:none">
+   <a href="https://www.facebook.com/freedomchurchmilledgeville" target="_blank">Facebook</a>
+   <a href="https://www.youtube.com/@freedomchurchmilledgeville" target="_blank">YouTube</a>
+  </div>
  </nav>
 </div></header>
 
 <main>
-<div class="hero"><div class="wrap">
- <div>
-  <p class="tag">Faith · Forgiveness · Family</p>
-  <h1>We love Milledgeville.</h1>
-  <p class="lead">Join us for worship this Sunday at 11:00 AM. We’re just south of Georgia Military College, at 500 Underwood Road.</p>
-  <div class="row">
-   <a class="btn gold" href="https://app.textinchurch.com/connect-cards/8vdB6xZTDQt8i1Mbxwz5">Plan a visit</a>
-   <a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=500+Underwood+Rd,+Milledgeville,+GA+31061">Get directions</a>
+<div class="hero">
+ <div class="hero-slides" id="hero-slides">
+  <img src="images/slide1.png" class="active" alt="Worship at Freedom Church">
+  <img src="images/slide2.png" alt="Coffee and fellowship">
+  <img src="images/slide3.png" alt="Community and small groups">
+  <img src="images/slide4.png" alt="Learning and Bible study">
+  <img src="images/slide5.png" alt="The Word">
+  <img src="images/slide6.png" alt="Pastor preaching">
+  <img src="images/slide7.png" alt="Prayer">
+ </div>
+ <div class="hero-overlay"></div>
+ <div class="wrap">
+  <div>
+   <p class="tag">Faith · Forgiveness · Family</p>
+   <h1>We love Milledgeville.</h1>
+   <p class="lead">Join us for worship this Sunday at 11:00 AM. We’re just south of Georgia Military College, at 500 Underwood Road.</p>
+   <div class="row">
+    <a class="btn gold" href="https://app.textinchurch.com/connect-cards/8vdB6xZTDQt8i1Mbxwz5">Plan a visit</a>
+    <a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=500+Underwood+Rd,+Milledgeville,+GA+31061">Get directions</a>
+   </div>
+  </div>
+  <div class="arch">
+   <h2>This Sunday</h2>
+   <div class="time"><b>9:45 AM</b><span>Small groups for all ages. Nursery provided.</span></div>
+   <div class="time"><b>11:00 AM</b><span>Worship. Nursery provided.</span></div>
+   <p class="addr">500 Underwood Rd<br>Milledgeville, GA 31061</p>
+   <a class="btn" href="#visit">What to expect</a>
   </div>
  </div>
- <div class="arch">
-  <h2>This Sunday</h2>
-  <div class="time"><b>9:45 AM</b><span>Small groups for all ages. Nursery provided.</span></div>
-  <div class="time"><b>11:00 AM</b><span>Worship. Nursery provided.</span></div>
-  <p class="addr">500 Underwood Rd<br>Milledgeville, GA 31061</p>
-  <a class="btn" href="#visit">What to expect</a>
- </div>
-</div></div>
+ <div class="dots" id="hero-dots"></div>
+</div>
 
 <section id="visit" class="section-warm"><div class="wrap">
  <h2>What to expect</h2>
@@ -194,12 +240,35 @@ footer a:hover{color:var(--gold-light)}
 <footer><div class="wrap">
  <div><h3>Freedom Church</h3><p>Faith · Forgiveness · Family<br>We love Milledgeville.</p></div>
  <div><h3>Visit</h3><p>Sundays 9:45 AM Small Groups<br>11:00 AM Worship</p></div>
- <div><h3>Connect</h3><ul><li><a href="https://freedomchurch.net/submit-a-prayer-request/">Prayer request</a></li><li><a href="https://freedomchurchmilledgeville.churchcenter.com/giving">Give</a></li><li><a href="https://www.youtube.com/@freedomchurchmilledgeville">YouTube</a></li></ul></div>
+ <div><h3>Connect</h3><ul><li><a href="https://freedomchurch.net/submit-a-prayer-request/">Prayer request</a></li><li><a href="https://freedomchurchmilledgeville.churchcenter.com/giving">Give</a></li><li><a href="https://www.youtube.com/@freedomchurchmilledgeville">YouTube</a></li><li><a href="https://www.facebook.com/freedomchurchmilledgeville">Facebook</a></li></ul></div>
  <p class="fine">Freedom Church, Milledgeville</p>
 </div></footer>
 
 <script>
 (function(){var b=document.getElementById('burger'),n=document.getElementById('nav');if(b&&n)b.addEventListener('click',()=>n.classList.toggle('open'));})();
+
+// Hero slideshow
+(function(){
+  const slides=document.querySelectorAll('#hero-slides img');
+  const dotsWrap=document.getElementById('hero-dots');
+  if(!slides.length)return;
+  let i=0;
+  slides.forEach((_,idx)=>{
+    const d=document.createElement('span');
+    if(idx===0)d.classList.add('active');
+    d.onclick=()=>go(idx);
+    dotsWrap.appendChild(d);
+  });
+  const dots=dotsWrap.querySelectorAll('span');
+  function go(n){
+    slides[i].classList.remove('active');
+    dots[i].classList.remove('active');
+    i=n;
+    slides[i].classList.add('active');
+    dots[i].classList.add('active');
+  }
+  setInterval(()=>go((i+1)%slides.length),5000);
+})();
 
 async function updateAuthUI(){
  const params=new URLSearchParams(location.search);
