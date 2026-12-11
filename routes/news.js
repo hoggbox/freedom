@@ -8,22 +8,18 @@ const Comment = require('../models/Comment');
 const { ensureModerator } = require('../middleware/auth');
 const router = express.Router();
 
-const upload = multer({ dest: 'uploads/' });
+const uploadDir = path.join(__dirname, '..', 'public', 'uploads');
+if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+const upload = multer({ dest: path.join(__dirname, '..', 'uploads') });
 
 async function compressImage(filePath) {
-  const output = filePath + '-compressed.jpg';
+  const output = path.join(uploadDir, path.basename(filePath) + '.jpg');
   await sharp(filePath)
     .resize(1200, 800, { fit: 'inside', withoutEnlargement: true })
     .jpeg({ quality: 75 })
     .toFile(output);
   fs.unlinkSync(filePath);
-  return output;
-}
-
-function deleteImageFile(imagePath) {
-  if (!imagePath) return;
-  const full = path.join(__dirname, '..', 'public', imagePath);
-  if (fs.existsSync(full)) fs.unlinkSync(full);
+  return '/uploads/' + path.basename(output);
 }
 
 router.get('/manage', ensureModerator, async (req, res) => {
@@ -46,25 +42,25 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   const item = await News.findById(req.params.id).populate('author', 'name');
   if (!item) return res.status(404).json({ error: 'Not found' });
-  const comments = await Comment.find({ news: item._id, parent: null }).populate('author', 'name').sort({ createdAt: -1 });
-  const replies = await Comment.find({ news: item._id, parent: { $ne: null } }).populate('author', 'name');
+  const comments = await Comment.find({ news: item._id, parent: null }).sort({ createdAt: -1 }).populate('author', 'name');
+  const replies = await Comment.find({ news: item._id, parent: { $ne: null } }).sort({ createdAt: 1 }).populate('author', 'name');
   res.json({ news: item, comments, replies });
 });
 
 router.post('/', ensureModerator, upload.single('image'), async (req, res) => {
-  let imagePath = null;
+  let image = null;
   if (req.file) {
-    const compressed = await compressImage(req.file.path);
-    imagePath = '/uploads/' + path.basename(compressed);
+    image = await compressImage(req.file.path);
   }
-  const item = new News({
+  const news = new News({
     title: req.body.title,
     content: req.body.content,
-    excerpt: req.body.excerpt || (req.body.content || '').substring(0, 160),
-    image: imagePath,
-    author: req.user._id
+    excerpt: req.body.excerpt,
+    image,
+    author: req.user._id,
+    published: true
   });
-  await item.save();
+  await news.save();
   res.redirect('/news/manage');
 });
 
@@ -73,14 +69,13 @@ router.post('/edit/:id', ensureModerator, upload.single('image'), async (req, re
   if (!item) return res.redirect('/news/manage');
   item.title = req.body.title;
   item.content = req.body.content;
-  item.excerpt = req.body.excerpt || (req.body.content || '').substring(0, 160);
-  if (req.body.removeImage === '1') {
-    deleteImageFile(item.image);
-    item.image = null;
-  } else if (req.file) {
-    deleteImageFile(item.image);
-    const compressed = await compressImage(req.file.path);
-    item.image = '/uploads/' + path.basename(compressed);
+  item.excerpt = req.body.excerpt;
+  if (req.file) {
+    if (item.image) {
+      const old = path.join(__dirname, '..', 'public', item.image);
+      if (fs.existsSync(old)) fs.unlinkSync(old);
+    }
+    item.image = await compressImage(req.file.path);
   }
   await item.save();
   res.redirect('/news/manage');
@@ -88,12 +83,10 @@ router.post('/edit/:id', ensureModerator, upload.single('image'), async (req, re
 
 router.post('/delete/:id', ensureModerator, async (req, res) => {
   const item = await News.findById(req.params.id);
-  if (!item) return res.redirect('/news/manage');
-  const canDelete = String(item.author) === String(req.user._id) ||
-    req.user.role === 'moderator' ||
-    req.user.email === 'imhoggbox@gmail.com';
-  if (!canDelete) return res.status(403).send('Not allowed');
-  deleteImageFile(item.image);
+  if (item && item.image) {
+    const full = path.join(__dirname, '..', 'public', item.image);
+    if (fs.existsSync(full)) fs.unlinkSync(full);
+  }
   await News.findByIdAndDelete(req.params.id);
   await Comment.deleteMany({ news: req.params.id });
   res.redirect('/news/manage');
