@@ -52,6 +52,14 @@ nav{display:flex;align-items:center;margin-left:auto;gap:6px}
 .hero-slides{position:absolute;inset:0;z-index:0}
 .hero-slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 .hero-slides img.active{opacity:1}
+.nts-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.nts-slide.active{opacity:1}
+.nts-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#071f33}
+.nts-overlay{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:60px;background:linear-gradient(transparent 50%,rgba(7,31,51,.7) 100%)}
+.nts-text{text-align:center;color:#fff}
+.nts-label{font-size:.9rem;letter-spacing:1px;color:var(--gold-light);font-weight:600}
+.nts-title{font-family:Fraunces,serif;font-size:clamp(2rem,5vw,3.2rem);margin:4px 0}
+.nts-date{font-size:1.1rem}
 .hero-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,31,51,.72) 0%,rgba(7,31,51,.35) 50%,rgba(7,31,51,.15) 100%);z-index:1}
 .hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:50px;align-items:center;padding:60px 22px}
 .hero p.lead{font-size:1.15rem;color:#e8f0f6;max-width:36em}
@@ -161,8 +169,18 @@ footer a:hover{color:var(--gold-light)}
   <img src="images/slide3.png" alt="Community and small groups">
   <img src="images/slide4.png" alt="Learning and Bible study">
   <img src="images/slide5.png" alt="The Word">
-  <img src="images/slide6.png" alt="Pastor preaching">
+  <img src="images/slide6.png" alt="Pastor preaching" style="object-position:center 30%">
   <img src="images/slide7.png" alt="Prayer">
+  <div class="nts-slide">
+   <img src="images/night-to-shine.png" alt="Night to Shine">
+   <div class="nts-overlay">
+    <div class="nts-text">
+     <div class="nts-label">Save the Date</div>
+     <div class="nts-title">Night to Shine</div>
+     <div class="nts-date">Friday, February 12, 2027</div>
+    </div>
+   </div>
+  </div>
  </div>
  <div class="hero-overlay"></div>
  <div class="wrap">
@@ -265,7 +283,7 @@ footer a:hover{color:var(--gold-light)}
 (function(){var b=document.getElementById('burger'),n=document.getElementById('nav');if(b&&n)b.addEventListener('click',()=>n.classList.toggle('open'));})();
 
 (function(){
-  const slides=document.querySelectorAll('#hero-slides img');
+  const slides=document.querySelectorAll('#hero-slides > *');
   const dotsWrap=document.getElementById('hero-dots');
   if(!slides.length)return;
   let i=0;
