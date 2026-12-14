@@ -26,30 +26,40 @@ router.get('/manage', ensureModerator, async (req, res) => {
 });
 
 router.post('/', ensureModerator, upload.single('photo'), async (req, res) => {
-  let photo = null;
-  if (req.file) photo = await compress(req.file.path);
-  await new Staff({
-    name: req.body.name,
-    title: req.body.title,
-    bio: req.body.bio,
-    order: Number(req.body.order) || 0,
-    photo,
-    active: true
-  }).save();
-  res.redirect('/staff/manage');
+  try {
+    let photo = null;
+    if (req.file) photo = await compress(req.file.path);
+    await new Staff({
+      name: req.body.name,
+      title: req.body.title || '',
+      bio: req.body.bio || '',
+      order: Number(req.body.order) || 0,
+      photo,
+      active: true
+    }).save();
+    res.redirect('/staff/manage');
+  } catch (err) {
+    console.error('Staff create failed:', err);
+    res.status(500).send('Error: ' + err.message);
+  }
 });
 
 router.post('/edit/:id', ensureModerator, upload.single('photo'), async (req, res) => {
-  const person = await Staff.findById(req.params.id);
-  if (!person) return res.redirect('/staff/manage');
-  person.name = req.body.name;
-  person.title = req.body.title;
-  person.bio = req.body.bio;
-  person.order = Number(req.body.order) || 0;
-  person.active = req.body.active === 'on';
-  if (req.file) person.photo = await compress(req.file.path);
-  await person.save();
-  res.redirect('/staff/manage');
+  try {
+    const person = await Staff.findById(req.params.id);
+    if (!person) return res.redirect('/staff/manage');
+    person.name = req.body.name;
+    person.title = req.body.title || '';
+    person.bio = req.body.bio || '';
+    person.order = Number(req.body.order) || 0;
+    person.active = req.body.active === 'on';
+    if (req.file) person.photo = await compress(req.file.path);
+    await person.save();
+    res.redirect('/staff/manage');
+  } catch (err) {
+    console.error('Staff edit failed:', err);
+    res.status(500).send('Error: ' + err.message);
+  }
 });
 
 router.post('/delete/:id', ensureModerator, async (req, res) => {
