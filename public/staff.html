@@ -33,7 +33,7 @@
   </div>
   <script>
     async function load() {
-      const staff = await (await fetch('/staff')).json();
+      const staff = await (await fetch('/staff/list')).json();
       const g = document.getElementById('staff-grid');
       if (!staff.length) {
         g.innerHTML = '<div class="empty">No staff listed yet.</div>';

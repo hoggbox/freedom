@@ -15,7 +15,7 @@ async function compress(filePath) {
   return 'data:image/jpeg;base64,' + buffer.toString('base64');
 }
 
-router.get('/', async (req, res) => {
+router.get('/list', async (req, res) => {
   const staff = await Staff.find({ active: true }).sort({ order: 1 });
   res.json(staff);
 });
