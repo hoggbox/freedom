@@ -10,7 +10,7 @@ const router = express.Router();
 const upload = multer({ dest: path.join(__dirname, '..', 'uploads') });
 
 async function compress(filePath) {
-  const buffer = await sharp(filePath).resize(400, 400, { fit: 'cover' }).jpeg({ quality: 80 }).toBuffer();
+  const buffer = await sharp(filePath).resize(800, 1000, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
   fs.unlinkSync(filePath);
   return 'data:image/jpeg;base64,' + buffer.toString('base64');
 }
