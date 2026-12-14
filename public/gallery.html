@@ -28,8 +28,8 @@
     .album h3 { margin: 0 0 4px; color: #0c2d4a; font-size: 1.1rem; }
     .album p { margin: 0; color: #5c6b7a; font-size: .88rem; }
     .photos { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); margin: 16px 0; }
-    .photos .item { position: relative; border-radius: 10px; overflow: hidden; background: #e8e0d4; }
-    .photos img { width: 100%; height: 140px; object-fit: cover; display: block; cursor: pointer; }
+    .photos .item { position: relative; border-radius: 10px; overflow: hidden; background: #e8e0d4; cursor: pointer; }
+    .photos img { width: 100%; height: 140px; object-fit: cover; display: block; }
     .photos .item.selected { box-shadow: 0 0 0 3px #d4a017; }
     .select-bar { background: #fff; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; display: none; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(12,45,74,.05); }
     .select-bar.open { display: flex; }
@@ -49,12 +49,25 @@
     .modal-box button { padding: 10px 18px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
     .save { background: #0c2d4a; color: #fff; }
     .cancel { background: #e8e0d4; margin-right: 8px; }
-    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; z-index: 200; }
-    .lightbox.open { display: flex; }
-    .lightbox img { max-width: 94%; max-height: 92vh; border-radius: 8px; }
-    .lightbox button { position: absolute; top: 16px; right: 18px; background: #fff; border: none; border-radius: 50%; width: 38px; height: 38px; font-size: 1.4rem; cursor: pointer; }
+    .photo-modal { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; z-index: 300; }
+    .photo-modal.open { display: flex; }
+    .photo-modal .left { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .photo-modal .left img { max-width: 100%; max-height: 90vh; border-radius: 8px; }
+    .photo-modal .right { width: 380px; background: #fff; display: flex; flex-direction: column; }
+    .photo-modal .right .head { padding: 16px; border-bottom: 1px solid #eee; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+    .photo-modal .right .body { flex: 1; overflow-y: auto; padding: 16px; }
+    .photo-modal .right .foot { padding: 12px 16px; border-top: 1px solid #eee; }
+    .like-row { display: flex; gap: 16px; padding: 10px 0; border-bottom: 1px solid #eee; margin-bottom: 12px; }
+    .like-row button { background: none; border: none; cursor: pointer; font-weight: 600; color: #0c2d4a; }
+    .like-row button.liked { color: #d4a017; }
+    .comment { margin: 8px 0; }
+    .comment .bubble { background: #f0f2f5; border-radius: 16px; padding: 8px 12px; display: inline-block; max-width: 100%; }
+    .comment .meta { font-size: .78rem; color: #65676b; margin: 4px 0 0 12px; }
+    .comment .meta a { color: #65676b; margin-right: 10px; cursor: pointer; }
+    .replies { margin-left: 24px; margin-top: 6px; }
     .back { color: #0c2d4a; font-weight: 600; cursor: pointer; margin-bottom: 14px; display: inline-block; }
     .empty { text-align: center; padding: 40px; color: #5c6b7a; }
+    @media(max-width:800px){ .photo-modal{flex-direction:column} .photo-modal .right{width:100%;height:50vh} }
   </style>
 </head>
 <body>
@@ -94,10 +107,32 @@
     </div>
   </div>
 
-  <div class="lightbox" id="lb"><button onclick="closeLb()">×</button><img id="lb-img"></div>
+  <div class="photo-modal" id="photo-modal">
+    <div class="left"><img id="pm-img"></div>
+    <div class="right">
+      <div class="head"><span>Photo</span><button onclick="closePhotoModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer">×</button></div>
+      <div class="body">
+        <div class="like-row">
+          <button id="like-btn" onclick="toggleLike()">👍 Like</button>
+          <span id="like-count">0 likes</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong>Comments</strong>
+          <select id="sort-sel" onchange="loadPhotoComments()" style="padding:4px 8px;border-radius:6px;border:1px solid #ddd"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
+        </div>
+        <div id="comments"></div>
+      </div>
+      <div class="foot">
+        <form onsubmit="postPhotoComment(null,this);return false;" style="display:flex;gap:8px">
+          <input name="content" placeholder="Write a comment..." required style="flex:1;padding:10px 14px;border-radius:20px;border:1px solid #ddd;font-family:inherit">
+          <button type="submit" style="background:#0c2d4a;color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer">Post</button>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <script>
-    let isMod = false, currentAlbum = null, albums = [], uploadQueue = [], uploading = false, selectMode = false, selected = new Set();
+    let isMod = false, currentAlbum = null, albums = [], uploadQueue = [], uploading = false, selectMode = false, selected = new Set(), currentItem = null, commentState = {};
 
     async function checkAuth() {
       try {
@@ -151,8 +186,92 @@
         else { selected.add(id); el.classList.add('selected'); }
         document.getElementById('sel-count').textContent = selected.size + ' selected';
       } else {
-        openLb(src);
+        openPhotoModal(id, src);
       }
+    }
+
+    async function openPhotoModal(id, src) {
+      currentItem = id;
+      document.getElementById('pm-img').src = src;
+      document.getElementById('photo-modal').classList.add('open');
+      await loadPhotoComments();
+    }
+
+    function closePhotoModal() {
+      document.getElementById('photo-modal').classList.remove('open');
+      currentItem = null;
+    }
+
+    async function loadPhotoComments() {
+      const sort = document.getElementById('sort-sel').value;
+      const data = await (await fetch('/gallery/item/' + currentItem)).json();
+      document.getElementById('like-count').textContent = data.likes + ' likes';
+      document.getElementById('like-btn').classList.toggle('liked', data.liked);
+      let comments = data.comments || [];
+      if (sort === 'oldest') comments = [...comments].reverse();
+      const prev = commentState[currentItem] || {};
+      commentState[currentItem] = { comments, replies: data.replies || [], shown: prev.shown || 5, openReplies: prev.openReplies || {} };
+      renderPhotoComments();
+    }
+
+    function renderPhotoComments() {
+      const state = commentState[currentItem];
+      if (!state) return;
+      const box = document.getElementById('comments');
+      const { comments, replies, shown, openReplies } = state;
+      if (!comments.length) { box.innerHTML = '<p style="color:#5c6b7a;font-size:.9rem">No comments yet.</p>'; return; }
+      const visible = comments.slice(0, shown);
+      let html = '';
+      if (comments.length > shown) html += `<a href="#" onclick="showMorePhotoComments();return false;" style="display:block;margin-bottom:8px;font-size:.9rem;color:#0c2d4a;font-weight:600">View ${comments.length - shown} more</a>`;
+      if (shown > 5) html += `<a href="#" onclick="showLessPhotoComments();return false;" style="display:block;margin-bottom:8px;font-size:.9rem;color:#0c2d4a;font-weight:600">Show less</a>`;
+      html += visible.map(c => {
+        const kids = replies.filter(r => String(r.parent) === String(c._id));
+        const repliesOpen = openReplies[c._id];
+        return `<div class="comment">
+          <div class="bubble"><strong style="font-size:.9rem">${c.author?.name || 'User'}</strong><div>${c.content}</div></div>
+          <div class="meta">
+            <span>${new Date(c.createdAt).toLocaleDateString()}</span>
+            <a onclick="togglePhotoReply('${c._id}')">Reply</a>
+            ${kids.length ? `<a onclick="togglePhotoReplies('${c._id}')">${repliesOpen ? 'Hide' : 'View ' + kids.length} replies</a>` : ''}
+          </div>
+          <div id="reply-${c._id}" style="display:none;margin:6px 0 0 12px">
+            <form onsubmit="postPhotoComment('${c._id}',this);return false;" style="display:flex;gap:6px">
+              <input name="content" placeholder="Write a reply..." required style="flex:1;padding:8px 12px;border-radius:16px;border:1px solid #ddd;font-family:inherit;font-size:.9rem">
+              <button type="submit" style="background:#0c2d4a;color:#fff;border:none;padding:6px 12px;border-radius:16px;cursor:pointer;font-size:.85rem">Reply</button>
+            </form>
+          </div>
+          <div class="replies" id="replies-${c._id}" style="display:${repliesOpen ? 'block' : 'none'}">
+            ${kids.map(r => `<div class="comment"><div class="bubble"><strong style="font-size:.88rem">${r.author?.name || 'User'}</strong><div>${r.content}</div></div><div class="meta">${new Date(r.createdAt).toLocaleDateString()}</div></div>`).join('')}
+          </div>
+        </div>`;
+      }).join('');
+      box.innerHTML = html;
+    }
+
+    function showMorePhotoComments() { if (commentState[currentItem]) { commentState[currentItem].shown += 5; renderPhotoComments(); } }
+    function showLessPhotoComments() { if (commentState[currentItem]) { commentState[currentItem].shown = 5; renderPhotoComments(); } }
+    function togglePhotoReply(id) { const el = document.getElementById('reply-' + id); if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
+    function togglePhotoReplies(id) {
+      if (!commentState[currentItem]) return;
+      commentState[currentItem].openReplies[id] = !commentState[currentItem].openReplies[id];
+      renderPhotoComments();
+    }
+
+    async function toggleLike() {
+      const res = await fetch('/gallery/item/' + currentItem + '/like', { method: 'POST' });
+      if (res.ok) loadPhotoComments();
+      else alert('Please log in to like.');
+    }
+
+    async function postPhotoComment(parent, form) {
+      const content = form.content.value.trim();
+      if (!content) return;
+      const res = await fetch('/gallery/item/' + currentItem + '/comment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content, parent }) });
+      if (res.ok) {
+        form.reset();
+        if (parent && commentState[currentItem]) commentState[currentItem].openReplies[parent] = true;
+        loadPhotoComments();
+      } else alert('Please log in to comment.');
     }
 
     function toggleSelect() {
@@ -240,9 +359,6 @@
       uploading = false;
       document.getElementById('progress').classList.remove('open');
     }
-
-    function openLb(src) { document.getElementById('lb-img').src = src; document.getElementById('lb').classList.add('open'); }
-    function closeLb() { document.getElementById('lb').classList.remove('open'); }
 
     checkAuth();
     loadAlbums();
