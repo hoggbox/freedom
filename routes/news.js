@@ -13,17 +13,16 @@ if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 const upload = multer({ dest: path.join(__dirname, '..', 'uploads') });
 
 async function compressImage(filePath) {
-  const output = path.join(uploadDir, path.basename(filePath) + '.jpg');
-  await sharp(filePath)
+  const buffer = await sharp(filePath)
     .resize(1200, 800, { fit: 'inside', withoutEnlargement: true })
     .jpeg({ quality: 75 })
-    .toFile(output);
+    .toBuffer();
   fs.unlinkSync(filePath);
-  return '/uploads/' + path.basename(output);
+  return 'data:image/jpeg;base64,' + buffer.toString('base64');
 }
 
 router.get('/manage', ensureModerator, async (req, res) => {
-  const news = await News.find().sort({ createdAt: -1 }).populate('author', 'name');
+  const news = await News.find().sort({ createdAt: -1 }).populate('author', 'name profilePic');
   res.render('news-manage', { news, user: req.user });
 });
 
@@ -33,25 +32,23 @@ router.get('/', async (req, res) => {
   const skip = (page - 1) * limit;
   const sort = req.query.sort === 'oldest' ? 1 : -1;
   const [news, total] = await Promise.all([
-    News.find({ published: true }).sort({ createdAt: sort }).skip(skip).limit(limit).populate('author', 'name'),
+    News.find({ published: true }).sort({ createdAt: sort }).skip(skip).limit(limit).populate('author', 'name profilePic'),
     News.countDocuments({ published: true })
   ]);
   res.json({ news, page, totalPages: Math.ceil(total / limit), total });
 });
 
 router.get('/:id', async (req, res) => {
-  const item = await News.findById(req.params.id).populate('author', 'name');
+  const item = await News.findById(req.params.id).populate('author', 'name profilePic');
   if (!item) return res.status(404).json({ error: 'Not found' });
-  const comments = await Comment.find({ news: item._id, parent: null }).sort({ createdAt: -1 }).populate('author', 'name');
-  const replies = await Comment.find({ news: item._id, parent: { $ne: null } }).sort({ createdAt: 1 }).populate('author', 'name');
+  const comments = await Comment.find({ news: item._id, parent: null }).sort({ createdAt: -1 }).populate('author', 'name profilePic');
+  const replies = await Comment.find({ news: item._id, parent: { $ne: null } }).sort({ createdAt: 1 }).populate('author', 'name profilePic');
   res.json({ news: item, comments, replies });
 });
 
 router.post('/', ensureModerator, upload.single('image'), async (req, res) => {
   let image = null;
-  if (req.file) {
-    image = await compressImage(req.file.path);
-  }
+  if (req.file) image = await compressImage(req.file.path);
   const news = new News({
     title: req.body.title,
     content: req.body.content,
@@ -70,23 +67,12 @@ router.post('/edit/:id', ensureModerator, upload.single('image'), async (req, re
   item.title = req.body.title;
   item.content = req.body.content;
   item.excerpt = req.body.excerpt;
-  if (req.file) {
-    if (item.image) {
-      const old = path.join(__dirname, '..', 'public', item.image);
-      if (fs.existsSync(old)) fs.unlinkSync(old);
-    }
-    item.image = await compressImage(req.file.path);
-  }
+  if (req.file) item.image = await compressImage(req.file.path);
   await item.save();
   res.redirect('/news/manage');
 });
 
 router.post('/delete/:id', ensureModerator, async (req, res) => {
-  const item = await News.findById(req.params.id);
-  if (item && item.image) {
-    const full = path.join(__dirname, '..', 'public', item.image);
-    if (fs.existsSync(full)) fs.unlinkSync(full);
-  }
   await News.findByIdAndDelete(req.params.id);
   await Comment.deleteMany({ news: req.params.id });
   res.redirect('/news/manage');

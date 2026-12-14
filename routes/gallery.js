@@ -10,15 +10,15 @@ const GalleryComment = require('../models/GalleryComment');
 const { ensureModerator } = require('../middleware/auth');
 const router = express.Router();
 
-const uploadDir = path.join(__dirname, '..', 'public', 'uploads');
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 const upload = multer({ dest: path.join(__dirname, '..', 'uploads') });
 
 async function compress(filePath) {
-  const out = path.join(uploadDir, path.basename(filePath) + '.jpg');
-  await sharp(filePath).resize(1200, 800, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 75 }).toFile(out);
+  const buffer = await sharp(filePath)
+    .resize(1200, 800, { fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 75 })
+    .toBuffer();
   fs.unlinkSync(filePath);
-  return '/uploads/' + path.basename(out);
+  return 'data:image/jpeg;base64,' + buffer.toString('base64');
 }
 
 router.get('/albums', async (req, res) => {
@@ -45,8 +45,8 @@ router.get('/item/:id', async (req, res) => {
   if (!item) return res.status(404).json({ error: 'Not found' });
   const likes = await GalleryLike.countDocuments({ item: item._id });
   const liked = req.isAuthenticated() ? !!(await GalleryLike.findOne({ item: item._id, user: req.user._id })) : false;
-  const comments = await GalleryComment.find({ item: item._id, parent: null }).sort({ createdAt: -1 }).populate('author', 'name');
-  const replies = await GalleryComment.find({ item: item._id, parent: { $ne: null } }).sort({ createdAt: 1 }).populate('author', 'name');
+  const comments = await GalleryComment.find({ item: item._id, parent: null }).sort({ createdAt: -1 }).populate('author', 'name profilePic');
+  const replies = await GalleryComment.find({ item: item._id, parent: { $ne: null } }).sort({ createdAt: 1 }).populate('author', 'name profilePic');
   res.json({ item, likes, liked, comments, replies });
 });
 
@@ -120,13 +120,7 @@ router.post('/item/:albumId', ensureModerator, upload.single('file'), async (req
 
 router.post('/item/delete/:id', ensureModerator, async (req, res) => {
   const item = await GalleryItem.findById(req.params.id);
-  if (item) {
-    if (item.src) {
-      const full = path.join(__dirname, '..', 'public', item.src);
-      if (fs.existsSync(full)) fs.unlinkSync(full);
-    }
-    await GalleryItem.findByIdAndDelete(req.params.id);
-  }
+  if (item) await GalleryItem.findByIdAndDelete(req.params.id);
   res.json({ success: true });
 });
 
