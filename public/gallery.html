@@ -27,12 +27,23 @@
     .album .del { position: absolute; top: 8px; right: 8px; background: #c0392b; color: #fff; border: none; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; font-size: .9rem; display: none; }
     .admin-mode .album .del { display: block; }
     .photos { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin: 16px 0; }
-    .photos .item { position: relative; }
-    .photos img { width: 100%; height: 130px; object-fit: cover; border-radius: 8px; cursor: pointer; }
-    .photos .del { position: absolute; top: 4px; right: 4px; background: #c0392b; color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-size: .75rem; display: none; }
-    .admin-mode .photos .del { display: block; }
+    .photos .item { position: relative; cursor: pointer; }
+    .photos img { width: 100%; height: 130px; object-fit: cover; border-radius: 8px; }
+    .photos .item.selected { outline: 3px solid #d4a017; outline-offset: -3px; }
+    .photos .check { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; background: #fff; border: 2px solid #d4a017; border-radius: 4px; display: none; align-items: center; justify-content: center; font-size: .7rem; }
+    .admin-mode .photos .check { display: flex; }
+    .photos .item.selected .check { background: #d4a017; color: #fff; }
+    .select-bar { background: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: none; align-items: center; gap: 10px; border: 1px solid #e5dccb; }
+    .select-bar.open { display: flex; }
+    .select-bar button { background: #c0392b; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
     .drop { border: 2px dashed #d4a017; border-radius: 12px; padding: 30px; text-align: center; color: #5c6b7a; margin: 12px 0; display: none; }
     .drop.active { display: block; background: #fff8e6; }
+    .progress-wrap { background: #fff; border-radius: 10px; padding: 14px; margin: 12px 0; display: none; border: 1px solid #e5dccb; }
+    .progress-wrap.open { display: block; }
+    .progress-bar { height: 8px; background: #e5dccb; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+    .progress-bar div { height: 100%; background: #0c2d4a; width: 0%; transition: width .2s; }
+    .preview-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); margin: 10px 0; }
+    .preview-grid img { width: 100%; height: 80px; object-fit: cover; border-radius: 6px; }
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
     .modal.open { display: flex; }
     .modal-box { background: #fff; border-radius: 14px; padding: 22px; width: 100%; max-width: 400px; }
@@ -55,8 +66,20 @@
     <p class="sub" id="sub">Recent photos from Freedom Church.</p>
     <div class="admin-bar" id="admin-bar">
       <button onclick="openNewAlbum()">+ New Album</button>
-      <label class="btn">Upload Photos<input type="file" id="file-input" multiple accept="image/*" onchange="uploadFiles(this.files)"></label>
-      <button onclick="toggleAdmin()">Done</button>
+      <label class="btn">Upload Photos<input type="file" id="file-input" multiple accept="image/*" onchange="queueFiles(this.files)"></label>
+      <button onclick="toggleSelect()">Select</button>
+    </div>
+    <div class="select-bar" id="select-bar">
+      <span id="sel-count">0 selected</span>
+      <button onclick="deleteSelected()">Delete Selected</button>
+      <button onclick="clearSelection()" style="background:#5c6b7a">Cancel</button>
+    </div>
+    <div class="progress-wrap" id="progress-wrap">
+      <strong>Uploading...</strong>
+      <div class="progress-bar"><div id="progress-fill"></div></div>
+      <span id="progress-text">0 / 0</span>
+      <div class="preview-grid" id="preview"></div>
+      <button onclick="cancelUpload()" style="background:#c0392b;color:#fff;border:none;padding:6px 12px;border-radius:6px;margin-top:8px">Cancel</button>
     </div>
     <div class="drop" id="drop">Drop photos here</div>
     <div id="content"></div>
@@ -77,7 +100,7 @@
   <div class="lightbox" id="lb"><button onclick="closeLb()">×</button><img id="lb-img"></div>
 
   <script>
-    let isMod = false, currentAlbum = null, albums = [];
+    let isMod = false, currentAlbum = null, albums = [], uploadQueue = [], uploading = false, selectMode = false, selected = new Set();
 
     async function checkAuth() {
       try {
@@ -89,8 +112,10 @@
 
     async function loadAlbums() {
       currentAlbum = null;
+      selectMode = false;
       document.getElementById('title').textContent = 'Gallery';
       document.getElementById('sub').textContent = 'Recent photos from Freedom Church.';
+      document.getElementById('select-bar').classList.remove('open');
       albums = await (await fetch('/gallery/albums')).json();
       document.getElementById('content').innerHTML = '<div class="albums">' + albums.map(a => `
         <div class="album" onclick="openAlbum('${a._id}')">
@@ -104,19 +129,53 @@
 
     async function openAlbum(id) {
       currentAlbum = id;
+      selectMode = false;
+      selected.clear();
+      document.getElementById('select-bar').classList.remove('open');
       const data = await (await fetch('/gallery/album/' + id)).json();
       document.getElementById('title').textContent = data.album.title;
       document.getElementById('sub').textContent = data.album.description || '';
       document.getElementById('content').innerHTML = `
         <span class="back" onclick="loadAlbums()">← All albums</span>
-        <div class="photos">
+        <div class="photos" id="photos">
           ${data.items.map(i => `
-            <div class="item">
-              <img src="${i.src}" onclick="openLb('${i.src}')">
-              ${isMod ? `<button class="del" onclick="deleteItem('${i._id}')">×</button>` : ''}
+            <div class="item" data-id="${i._id}" onclick="toggleSelectItem('${i._id}', this)">
+              <div class="check">✓</div>
+              <img src="${i.src}" onclick="if(!selectMode)openLb('${i.src}')">
             </div>
           `).join('')}
         </div>`;
+    }
+
+    function toggleSelect() {
+      selectMode = !selectMode;
+      document.getElementById('select-bar').classList.toggle('open', selectMode);
+      if (!selectMode) clearSelection();
+    }
+
+    function toggleSelectItem(id, el) {
+      if (!selectMode) return;
+      if (selected.has(id)) { selected.delete(id); el.classList.remove('selected'); }
+      else { selected.add(id); el.classList.add('selected'); }
+      document.getElementById('sel-count').textContent = selected.size + ' selected';
+    }
+
+    function clearSelection() {
+      selected.clear();
+      document.querySelectorAll('.item.selected').forEach(el => el.classList.remove('selected'));
+      document.getElementById('sel-count').textContent = '0 selected';
+      selectMode = false;
+      document.getElementById('select-bar').classList.remove('open');
+    }
+
+    async function deleteSelected() {
+      if (!selected.size) return;
+      if (!confirm('Delete ' + selected.size + ' photos?')) return;
+      for (const id of selected) {
+        await fetch('/gallery/item/delete/' + id, { method: 'POST' });
+      }
+      clearSelection();
+      openAlbum(currentAlbum);
     }
 
     function openNewAlbum() { document.getElementById('album-modal').classList.add('open'); }
@@ -132,26 +191,56 @@
       loadAlbums();
     };
 
-    async function uploadFiles(files) {
-      if (!currentAlbum) { alert('Open an album first, or create one.'); return; }
-      for (const file of files) {
+    function queueFiles(files) {
+      if (!currentAlbum) { alert('Open an album first.'); return; }
+      uploadQueue = Array.from(files);
+      showPreview();
+      startUpload();
+    }
+
+    function showPreview() {
+      const wrap = document.getElementById('progress-wrap');
+      const preview = document.getElementById('preview');
+      wrap.classList.add('open');
+      preview.innerHTML = '';
+      uploadQueue.forEach(f => {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(f);
+        preview.appendChild(img);
+      });
+    }
+
+    async function startUpload() {
+      if (uploading || !uploadQueue.length) return;
+      uploading = true;
+      const total = uploadQueue.length;
+      let done = 0;
+      const fill = document.getElementById('progress-fill');
+      const text = document.getElementById('progress-text');
+      for (const file of uploadQueue) {
         const form = new FormData();
         form.append('file', file);
         await fetch('/gallery/item/' + currentAlbum, { method: 'POST', body: form });
+        done++;
+        fill.style.width = (done / total * 100) + '%';
+        text.textContent = done + ' / ' + total;
       }
+      uploading = false;
+      uploadQueue = [];
+      document.getElementById('progress-wrap').classList.remove('open');
       openAlbum(currentAlbum);
+    }
+
+    function cancelUpload() {
+      uploadQueue = [];
+      uploading = false;
+      document.getElementById('progress-wrap').classList.remove('open');
     }
 
     async function deleteAlbum(id) {
       if (!confirm('Delete this album and all its photos?')) return;
       await fetch('/gallery/album/delete/' + id, { method: 'POST' });
       loadAlbums();
-    }
-
-    async function deleteItem(id) {
-      if (!confirm('Delete this photo?')) return;
-      await fetch('/gallery/item/delete/' + id, { method: 'POST' });
-      openAlbum(currentAlbum);
     }
 
     function openLb(src) { document.getElementById('lb-img').src = src; document.getElementById('lb').classList.add('open'); }
@@ -163,7 +252,7 @@
     document.addEventListener('drop', e => {
       e.preventDefault();
       drop.classList.remove('active');
-      if (isMod && currentAlbum && e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files);
+      if (isMod && currentAlbum && e.dataTransfer.files.length) queueFiles(e.dataTransfer.files);
     });
 
     checkAuth();
