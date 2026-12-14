@@ -310,9 +310,21 @@ footer a:hover{color:var(--gold-light)}
 
 async function openProfile(id) {
   const u = await (await fetch('/profile/' + id)).json();
+  const bday = u.birthdate ? new Date(u.birthdate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
   const m = document.createElement('div');
-  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;display:flex;align-items:center;justify-content:center;padding:16px';
-  m.innerHTML = `<div style="background:#fff;border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center"><button onclick="this.parentElement.parentElement.remove()" style="float:right;background:none;border:none;font-size:1.3rem;cursor:pointer">×</button>${u.profilePic ? `<img src="${u.profilePic}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;margin:10px auto;display:block">` : ''}<h3 style="margin:8px 0">${u.name}</h3><p style="color:#5c6b7a;font-size:.9rem">${u.bio || ''}</p><p style="color:#5c6b7a;font-size:.85rem">${u.location || ''}</p></div>`;
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px';
+  m.innerHTML = `
+    <div style="background:#fff;border-radius:16px;padding:28px;max-width:360px;width:100%;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.2)">
+      <button onclick="this.parentElement.parentElement.remove()" style="float:right;background:none;border:none;font-size:1.4rem;cursor:pointer;color:#5c6b7a">×</button>
+      ${u.profilePic ? `<img src="${u.profilePic}" style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin:8px auto 12px;display:block;border:3px solid #e8e0d4">` : '<div style="width:100px;height:100px;border-radius:50%;background:#e8e0d4;margin:8px auto 12px"></div>'}
+      <h3 style="margin:0 0 6px;color:#0c2d4a;font-size:1.4rem">${u.name}</h3>
+      ${u.bio ? `<p style="color:#5c6b7a;font-size:.92rem;margin:0 0 10px;line-height:1.4">${u.bio}</p>` : ''}
+      <div style="text-align:left;background:#f4f1eb;border-radius:10px;padding:12px 14px;font-size:.88rem;color:#1a2332">
+        ${u.location ? `<div style="margin-bottom:6px"><strong>Location:</strong> ${u.location}</div>` : ''}
+        ${bday ? `<div><strong>Birthday:</strong> ${bday}</div>` : ''}
+        ${!u.location && !bday ? '<div style="color:#5c6b7a">No additional details shared.</div>' : ''}
+      </div>
+    </div>`;
   m.addEventListener('click', e => { if (e.target === m) m.remove(); });
   document.body.appendChild(m);
 }

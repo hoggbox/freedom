@@ -137,6 +137,15 @@
   <script>
     let isMod = false, currentAlbum = null, albums = [], uploadQueue = [], uploading = false, selectMode = false, selected = new Set(), currentItem = null, commentState = {}, dragSrc = null;
 
+    async function openProfile(id) {
+      const u = await (await fetch('/profile/' + id)).json();
+      const m = document.createElement('div');
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px';
+      m.innerHTML = `<div style="background:#fff;border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center"><button onclick="this.parentElement.parentElement.remove()" style="float:right;background:none;border:none;font-size:1.3rem;cursor:pointer">×</button>${u.profilePic ? `<img src="${u.profilePic}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;margin:10px auto;display:block">` : ''}<h3 style="margin:8px 0">${u.name}</h3><p style="color:#5c6b7a;font-size:.9rem">${u.bio || ''}</p><p style="color:#5c6b7a;font-size:.85rem">${u.location || ''}</p></div>`;
+      m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+      document.body.appendChild(m);
+    }
+
     async function checkAuth() {
       try {
         const d = await (await fetch('/auth/me')).json();
@@ -259,8 +268,10 @@
       html += visible.map(c => {
         const kids = replies.filter(r => String(r.parent) === String(c._id));
         const repliesOpen = openReplies[c._id];
+        const pic = c.author?.profilePic ? `<img src="${c.author.profilePic}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">` : '';
+        const name = `<a href="#" onclick="openProfile('${c.author?._id}');return false;" style="font-weight:600;color:#0c2d4a">${c.author?.name || 'User'}</a>`;
         return `<div class="comment">
-          <div class="bubble"><strong style="font-size:.9rem">${c.author?.name || 'User'}</strong><div>${c.content}</div></div>
+          <div class="bubble">${pic}${name}<div>${c.content}</div></div>
           <div class="meta">
             <span>${new Date(c.createdAt).toLocaleDateString()}</span>
             <a onclick="togglePhotoReply('${c._id}')">Reply</a>
@@ -273,7 +284,11 @@
             </form>
           </div>
           <div class="replies" id="replies-${c._id}" style="display:${repliesOpen ? 'block' : 'none'}">
-            ${kids.map(r => `<div class="comment"><div class="bubble"><strong style="font-size:.88rem">${r.author?.name || 'User'}</strong><div>${r.content}</div></div><div class="meta">${new Date(r.createdAt).toLocaleDateString()}</div></div>`).join('')}
+            ${kids.map(r => {
+              const rpic = r.author?.profilePic ? `<img src="${r.author.profilePic}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px">` : '';
+              const rname = `<a href="#" onclick="openProfile('${r.author?._id}');return false;" style="font-weight:600;color:#0c2d4a;font-size:.9rem">${r.author?.name || 'User'}</a>`;
+              return `<div class="comment"><div class="bubble">${rpic}${rname}<div>${r.content}</div></div><div class="meta">${new Date(r.createdAt).toLocaleDateString()}</div></div>`;
+            }).join('')}
           </div>
         </div>`;
       }).join('');

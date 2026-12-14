@@ -7,15 +7,15 @@ const fs = require('fs');
 const User = require('../models/User');
 const router = express.Router();
 
-const uploadDir = path.join(__dirname, '..', 'public', 'uploads', 'profiles');
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 const upload = multer({ dest: path.join(__dirname, '..', 'uploads') });
 
 async function compressProfile(filePath) {
-  const out = path.join(uploadDir, path.basename(filePath) + '.jpg');
-  await sharp(filePath).resize(300, 300, { fit: 'cover' }).jpeg({ quality: 80 }).toFile(out);
+  const buffer = await sharp(filePath)
+    .resize(300, 300, { fit: 'cover' })
+    .jpeg({ quality: 80 })
+    .toBuffer();
   fs.unlinkSync(filePath);
-  return '/uploads/profiles/' + path.basename(out);
+  return 'data:image/jpeg;base64,' + buffer.toString('base64');
 }
 
 router.get('/me', (req, res) => {
