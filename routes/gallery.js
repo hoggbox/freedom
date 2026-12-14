@@ -91,6 +91,14 @@ router.post('/album/delete/:id', ensureModerator, async (req, res) => {
   res.redirect('/gallery/manage');
 });
 
+router.post('/album/:id/reorder', ensureModerator, async (req, res) => {
+  const ids = req.body.ids || [];
+  for (let i = 0; i < ids.length; i++) {
+    await GalleryItem.findByIdAndUpdate(ids[i], { order: i });
+  }
+  res.json({ success: true });
+});
+
 router.post('/item/:albumId', ensureModerator, upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file' });
   try {

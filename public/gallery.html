@@ -28,9 +28,12 @@
     .album h3 { margin: 0 0 4px; color: #0c2d4a; font-size: 1.1rem; }
     .album p { margin: 0; color: #5c6b7a; font-size: .88rem; }
     .photos { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); margin: 16px 0; }
-    .photos .item { position: relative; border-radius: 10px; overflow: hidden; background: #e8e0d4; cursor: pointer; }
-    .photos img { width: 100%; height: 140px; object-fit: cover; display: block; }
+    .photos .item { position: relative; border-radius: 10px; overflow: hidden; background: #e8e0d4; cursor: grab; }
+    .photos .item:active { cursor: grabbing; }
+    .photos img { width: 100%; height: 140px; object-fit: cover; display: block; pointer-events: none; }
     .photos .item.selected { box-shadow: 0 0 0 3px #d4a017; }
+    .photos .item.dragging { opacity: .5; }
+    .photos .item.over { outline: 2px dashed #d4a017; }
     .select-bar { background: #fff; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; display: none; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(12,45,74,.05); }
     .select-bar.open { display: flex; }
     .select-bar button { background: #c0392b; color: #fff; border: none; padding: 7px 14px; border-radius: 7px; cursor: pointer; font-weight: 600; }
@@ -132,7 +135,7 @@
   </div>
 
   <script>
-    let isMod = false, currentAlbum = null, albums = [], uploadQueue = [], uploading = false, selectMode = false, selected = new Set(), currentItem = null, commentState = {};
+    let isMod = false, currentAlbum = null, albums = [], uploadQueue = [], uploading = false, selectMode = false, selected = new Set(), currentItem = null, commentState = {}, dragSrc = null;
 
     async function checkAuth() {
       try {
@@ -173,11 +176,40 @@
         <span class="back" onclick="loadAlbums()">← All albums</span>
         <div class="photos" id="photos">
           ${data.items.map(i => `
-            <div class="item" data-id="${i._id}" onclick="handleItemClick('${i._id}', '${i.src}', this)">
+            <div class="item" data-id="${i._id}" draggable="true" onclick="handleItemClick('${i._id}', '${i.src}', this)">
               <img src="${i.src}">
             </div>
           `).join('')}
         </div>`;
+      if (isMod) enableDrag();
+    }
+
+    function enableDrag() {
+      const grid = document.getElementById('photos');
+      if (!grid) return;
+      grid.querySelectorAll('.item').forEach(item => {
+        item.addEventListener('dragstart', e => { dragSrc = item; item.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+        item.addEventListener('dragend', () => { item.classList.remove('dragging'); grid.querySelectorAll('.item').forEach(i => i.classList.remove('over')); });
+        item.addEventListener('dragover', e => { e.preventDefault(); if (item !== dragSrc) item.classList.add('over'); });
+        item.addEventListener('dragleave', () => item.classList.remove('over'));
+        item.addEventListener('drop', e => {
+          e.preventDefault();
+          if (dragSrc && dragSrc !== item) {
+            const all = [...grid.children];
+            const srcIdx = all.indexOf(dragSrc);
+            const tgtIdx = all.indexOf(item);
+            if (srcIdx < tgtIdx) item.after(dragSrc);
+            else item.before(dragSrc);
+            saveOrder();
+          }
+          item.classList.remove('over');
+        });
+      });
+    }
+
+    async function saveOrder() {
+      const ids = [...document.querySelectorAll('#photos .item')].map(el => el.dataset.id);
+      await fetch('/gallery/album/' + currentAlbum + '/reorder', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) });
     }
 
     function handleItemClick(id, src, el) {
