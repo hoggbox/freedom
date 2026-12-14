@@ -7,81 +7,78 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Fraunces:wght@650&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body { font-family: Outfit, sans-serif; background: #f7f3ed; margin: 0; color: #1a2332; }
-    .top { background: #071f33; color: #fff; padding: 14px; }
-    .top .w { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-    .top a { color: #fff; text-decoration: none; }
+    body { font-family: Outfit, sans-serif; background: #f4f1eb; margin: 0; color: #1a2332; }
+    .top { background: #0c2d4a; color: #fff; padding: 16px 0; }
+    .top .w { max-width: 1100px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+    .top a { color: #fff; text-decoration: none; font-weight: 500; }
     .w { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
-    h1 { font-family: Fraunces, serif; color: #0c2d4a; margin: 28px 0 8px; }
-    .sub { color: #5c6b7a; margin: 0 0 20px; }
-    .admin-bar { background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; border: 1px solid #e5dccb; display: none; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .admin-bar.open { display: flex; }
-    .admin-bar button, .admin-bar label.btn { background: #0c2d4a; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: .9rem; }
-    .admin-bar input[type="file"] { display: none; }
-    .albums { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-    .album { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(12,45,74,.06); cursor: pointer; position: relative; }
-    .album img { width: 100%; height: 160px; object-fit: cover; }
-    .album .body { padding: 12px 14px; }
-    .album h3 { margin: 0 0 4px; color: #0c2d4a; font-size: 1.05rem; }
+    h1 { font-family: Fraunces, serif; color: #0c2d4a; margin: 32px 0 6px; font-size: 2rem; }
+    .sub { color: #5c6b7a; margin: 0 0 24px; }
+    .toolbar { background: #fff; border-radius: 14px; padding: 16px 18px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(12,45,74,.06); display: none; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .toolbar.open { display: flex; }
+    .toolbar button, .toolbar label { background: #0c2d4a; color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: .9rem; }
+    .toolbar label { display: inline-block; }
+    .toolbar input[type="file"] { display: none; }
+    .toolbar .sec { background: #d4a017; color: #0c2d4a; }
+    .albums { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .album { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(12,45,74,.07); cursor: pointer; transition: transform .15s; }
+    .album:hover { transform: translateY(-2px); }
+    .album img { width: 100%; height: 170px; object-fit: cover; background: #e8e0d4; }
+    .album .body { padding: 14px 16px; }
+    .album h3 { margin: 0 0 4px; color: #0c2d4a; font-size: 1.1rem; }
     .album p { margin: 0; color: #5c6b7a; font-size: .88rem; }
-    .album .del { position: absolute; top: 8px; right: 8px; background: #c0392b; color: #fff; border: none; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; font-size: .9rem; display: none; }
-    .admin-mode .album .del { display: block; }
-    .photos { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin: 16px 0; }
-    .photos .item { position: relative; cursor: pointer; }
-    .photos img { width: 100%; height: 130px; object-fit: cover; border-radius: 8px; }
-    .photos .item.selected { outline: 3px solid #d4a017; outline-offset: -3px; }
-    .photos .check { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; background: #fff; border: 2px solid #d4a017; border-radius: 4px; display: none; align-items: center; justify-content: center; font-size: .7rem; }
-    .admin-mode .photos .check { display: flex; }
-    .photos .item.selected .check { background: #d4a017; color: #fff; }
-    .select-bar { background: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: none; align-items: center; gap: 10px; border: 1px solid #e5dccb; }
+    .photos { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); margin: 16px 0; }
+    .photos .item { position: relative; border-radius: 10px; overflow: hidden; background: #e8e0d4; }
+    .photos img { width: 100%; height: 140px; object-fit: cover; display: block; cursor: pointer; }
+    .photos .item.selected { box-shadow: 0 0 0 3px #d4a017; }
+    .select-bar { background: #fff; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; display: none; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(12,45,74,.05); }
     .select-bar.open { display: flex; }
-    .select-bar button { background: #c0392b; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
-    .drop { border: 2px dashed #d4a017; border-radius: 12px; padding: 30px; text-align: center; color: #5c6b7a; margin: 12px 0; display: none; }
-    .drop.active { display: block; background: #fff8e6; }
-    .progress-wrap { background: #fff; border-radius: 10px; padding: 14px; margin: 12px 0; display: none; border: 1px solid #e5dccb; }
-    .progress-wrap.open { display: block; }
-    .progress-bar { height: 8px; background: #e5dccb; border-radius: 4px; overflow: hidden; margin: 8px 0; }
-    .progress-bar div { height: 100%; background: #0c2d4a; width: 0%; transition: width .2s; }
-    .preview-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); margin: 10px 0; }
-    .preview-grid img { width: 100%; height: 80px; object-fit: cover; border-radius: 6px; }
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .select-bar button { background: #c0392b; color: #fff; border: none; padding: 7px 14px; border-radius: 7px; cursor: pointer; font-weight: 600; }
+    .select-bar .cancel { background: #5c6b7a; }
+    .progress { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; display: none; box-shadow: 0 2px 8px rgba(12,45,74,.05); }
+    .progress.open { display: block; }
+    .bar { height: 6px; background: #e8e0d4; border-radius: 3px; overflow: hidden; margin: 8px 0; }
+    .bar div { height: 100%; background: #0c2d4a; width: 0%; transition: width .2s; }
+    .previews { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .previews img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
     .modal.open { display: flex; }
-    .modal-box { background: #fff; border-radius: 14px; padding: 22px; width: 100%; max-width: 400px; }
-    .modal-box h3 { margin: 0 0 12px; color: #0c2d4a; }
-    .modal-box input, .modal-box textarea { width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #d0d7e0; border-radius: 6px; }
-    .modal-box button { padding: 10px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .btn-save { background: #0c2d4a; color: #fff; }
-    .btn-cancel { background: #e2e8f0; margin-right: 8px; }
-    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; align-items: center; justify-content: center; z-index: 200; }
+    .modal-box { background: #fff; border-radius: 16px; padding: 24px; width: 100%; max-width: 380px; }
+    .modal-box h3 { margin: 0 0 14px; color: #0c2d4a; font-family: Fraunces, serif; }
+    .modal-box input, .modal-box textarea { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #d5cfc3; border-radius: 8px; font-family: inherit; }
+    .modal-box button { padding: 10px 18px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .save { background: #0c2d4a; color: #fff; }
+    .cancel { background: #e8e0d4; margin-right: 8px; }
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; z-index: 200; }
     .lightbox.open { display: flex; }
-    .lightbox img { max-width: 92%; max-height: 90vh; border-radius: 6px; }
-    .lightbox button { position: absolute; top: 14px; right: 16px; background: #fff; border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 1.3rem; cursor: pointer; }
-    .back { color: #0c2d4a; font-weight: 600; cursor: pointer; margin-bottom: 12px; display: inline-block; }
+    .lightbox img { max-width: 94%; max-height: 92vh; border-radius: 8px; }
+    .lightbox button { position: absolute; top: 16px; right: 18px; background: #fff; border: none; border-radius: 50%; width: 38px; height: 38px; font-size: 1.4rem; cursor: pointer; }
+    .back { color: #0c2d4a; font-weight: 600; cursor: pointer; margin-bottom: 14px; display: inline-block; }
+    .empty { text-align: center; padding: 40px; color: #5c6b7a; }
   </style>
 </head>
 <body>
   <div class="top"><div class="w"><strong>Freedom Church</strong><a href="/">← Home</a></div></div>
   <div class="w">
     <h1 id="title">Gallery</h1>
-    <p class="sub" id="sub">Recent photos from Freedom Church.</p>
-    <div class="admin-bar" id="admin-bar">
+    <p class="sub" id="sub">Photos from Freedom Church.</p>
+    <div class="toolbar" id="toolbar">
       <button onclick="openNewAlbum()">+ New Album</button>
-      <label class="btn">Upload Photos<input type="file" id="file-input" multiple accept="image/*" onchange="queueFiles(this.files)"></label>
-      <button onclick="toggleSelect()">Select</button>
+      <label>Upload Photos<input type="file" id="file-input" multiple accept="image/*" onchange="queueFiles(this.files)"></label>
+      <button class="sec" onclick="toggleSelect()">Select</button>
     </div>
     <div class="select-bar" id="select-bar">
       <span id="sel-count">0 selected</span>
       <button onclick="deleteSelected()">Delete Selected</button>
-      <button onclick="clearSelection()" style="background:#5c6b7a">Cancel</button>
+      <button class="cancel" onclick="clearSelection()">Cancel</button>
     </div>
-    <div class="progress-wrap" id="progress-wrap">
-      <strong>Uploading...</strong>
-      <div class="progress-bar"><div id="progress-fill"></div></div>
+    <div class="progress" id="progress">
+      <strong>Uploading photos...</strong>
+      <div class="bar"><div id="progress-fill"></div></div>
       <span id="progress-text">0 / 0</span>
-      <div class="preview-grid" id="preview"></div>
-      <button onclick="cancelUpload()" style="background:#c0392b;color:#fff;border:none;padding:6px 12px;border-radius:6px;margin-top:8px">Cancel</button>
+      <div class="previews" id="previews"></div>
+      <button onclick="cancelUpload()" style="background:#c0392b;color:#fff;border:none;padding:7px 14px;border-radius:7px;margin-top:10px;cursor:pointer">Cancel</button>
     </div>
-    <div class="drop" id="drop">Drop photos here</div>
     <div id="content"></div>
   </div>
 
@@ -91,8 +88,8 @@
       <form id="album-form">
         <input type="text" id="album-title" placeholder="Album title" required>
         <textarea id="album-desc" rows="2" placeholder="Description (optional)"></textarea>
-        <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
-        <button type="submit" class="btn-save">Create</button>
+        <button type="button" class="cancel" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="save">Create</button>
       </form>
     </div>
   </div>
@@ -104,9 +101,9 @@
 
     async function checkAuth() {
       try {
-        const data = await (await fetch('/auth/me')).json();
-        isMod = data.loggedIn && (data.role === 'moderator' || data.email === 'imhoggbox@gmail.com');
-        if (isMod) document.getElementById('admin-bar').classList.add('open');
+        const d = await (await fetch('/auth/me')).json();
+        isMod = d.loggedIn && (d.role === 'moderator' || d.email === 'imhoggbox@gmail.com');
+        if (isMod) document.getElementById('toolbar').classList.add('open');
       } catch (e) {}
     }
 
@@ -114,17 +111,19 @@
       currentAlbum = null;
       selectMode = false;
       document.getElementById('title').textContent = 'Gallery';
-      document.getElementById('sub').textContent = 'Recent photos from Freedom Church.';
+      document.getElementById('sub').textContent = 'Photos from Freedom Church.';
       document.getElementById('select-bar').classList.remove('open');
       albums = await (await fetch('/gallery/albums')).json();
+      if (!albums.length) {
+        document.getElementById('content').innerHTML = '<div class="empty">No albums yet.</div>';
+        return;
+      }
       document.getElementById('content').innerHTML = '<div class="albums">' + albums.map(a => `
         <div class="album" onclick="openAlbum('${a._id}')">
-          ${a.cover ? `<img src="${a.cover}">` : ''}
+          ${a.cover ? `<img src="${a.cover}" onerror="this.style.display='none'">` : '<div style="height:170px;background:#e8e0d4"></div>'}
           <div class="body"><h3>${a.title}</h3><p>${a.description || ''}</p></div>
-          ${isMod ? `<button class="del" onclick="event.stopPropagation();deleteAlbum('${a._id}')">×</button>` : ''}
         </div>
       `).join('') + '</div>';
-      if (isMod) document.body.classList.add('admin-mode');
     }
 
     async function openAlbum(id) {
@@ -139,25 +138,28 @@
         <span class="back" onclick="loadAlbums()">← All albums</span>
         <div class="photos" id="photos">
           ${data.items.map(i => `
-            <div class="item" data-id="${i._id}" onclick="toggleSelectItem('${i._id}', this)">
-              <div class="check">✓</div>
-              <img src="${i.src}" onclick="if(!selectMode)openLb('${i.src}')">
+            <div class="item" data-id="${i._id}" onclick="handleItemClick('${i._id}', '${i.src}', this)">
+              <img src="${i.src}" onerror="this.parentElement.style.display='none'">
             </div>
           `).join('')}
         </div>`;
     }
 
+    function handleItemClick(id, src, el) {
+      if (selectMode) {
+        if (selected.has(id)) { selected.delete(id); el.classList.remove('selected'); }
+        else { selected.add(id); el.classList.add('selected'); }
+        document.getElementById('sel-count').textContent = selected.size + ' selected';
+      } else {
+        openLb(src);
+      }
+    }
+
     function toggleSelect() {
+      if (!currentAlbum) { alert('Open an album first.'); return; }
       selectMode = !selectMode;
       document.getElementById('select-bar').classList.toggle('open', selectMode);
       if (!selectMode) clearSelection();
-    }
-
-    function toggleSelectItem(id, el) {
-      if (!selectMode) return;
-      if (selected.has(id)) { selected.delete(id); el.classList.remove('selected'); }
-      else { selected.add(id); el.classList.add('selected'); }
-      document.getElementById('sel-count').textContent = selected.size + ' selected';
     }
 
     function clearSelection() {
@@ -188,25 +190,27 @@
       form.append('description', document.getElementById('album-desc').value);
       await fetch('/gallery/album', { method: 'POST', body: form });
       closeModal();
+      document.getElementById('album-title').value = '';
+      document.getElementById('album-desc').value = '';
       loadAlbums();
     };
 
     function queueFiles(files) {
       if (!currentAlbum) { alert('Open an album first.'); return; }
       uploadQueue = Array.from(files);
-      showPreview();
+      showPreviews();
       startUpload();
     }
 
-    function showPreview() {
-      const wrap = document.getElementById('progress-wrap');
-      const preview = document.getElementById('preview');
+    function showPreviews() {
+      const wrap = document.getElementById('progress');
+      const previews = document.getElementById('previews');
       wrap.classList.add('open');
-      preview.innerHTML = '';
+      previews.innerHTML = '';
       uploadQueue.forEach(f => {
         const img = document.createElement('img');
         img.src = URL.createObjectURL(f);
-        preview.appendChild(img);
+        previews.appendChild(img);
       });
     }
 
@@ -227,33 +231,18 @@
       }
       uploading = false;
       uploadQueue = [];
-      document.getElementById('progress-wrap').classList.remove('open');
+      document.getElementById('progress').classList.remove('open');
       openAlbum(currentAlbum);
     }
 
     function cancelUpload() {
       uploadQueue = [];
       uploading = false;
-      document.getElementById('progress-wrap').classList.remove('open');
-    }
-
-    async function deleteAlbum(id) {
-      if (!confirm('Delete this album and all its photos?')) return;
-      await fetch('/gallery/album/delete/' + id, { method: 'POST' });
-      loadAlbums();
+      document.getElementById('progress').classList.remove('open');
     }
 
     function openLb(src) { document.getElementById('lb-img').src = src; document.getElementById('lb').classList.add('open'); }
     function closeLb() { document.getElementById('lb').classList.remove('open'); }
-
-    const drop = document.getElementById('drop');
-    document.addEventListener('dragover', e => { e.preventDefault(); if (isMod && currentAlbum) drop.classList.add('active'); });
-    document.addEventListener('dragleave', () => drop.classList.remove('active'));
-    document.addEventListener('drop', e => {
-      e.preventDefault();
-      drop.classList.remove('active');
-      if (isMod && currentAlbum && e.dataTransfer.files.length) queueFiles(e.dataTransfer.files);
-    });
 
     checkAuth();
     loadAlbums();
