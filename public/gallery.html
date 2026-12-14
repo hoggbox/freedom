@@ -343,7 +343,8 @@
       for (const file of uploadQueue) {
         const form = new FormData();
         form.append('file', file);
-        await fetch('/gallery/item/' + currentAlbum, { method: 'POST', body: form });
+        const res = await fetch('/gallery/item/' + currentAlbum, { method: 'POST', body: form });
+        if (!res.ok) console.error('Upload failed for', file.name);
         done++;
         fill.style.width = (done / total * 100) + '%';
         text.textContent = done + ' / ' + total;

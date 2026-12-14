@@ -92,22 +92,34 @@ router.post('/album/delete/:id', ensureModerator, async (req, res) => {
 });
 
 router.post('/item/:albumId', ensureModerator, upload.single('file'), async (req, res) => {
-  if (!req.file) return res.redirect('/gallery/manage/' + req.params.albumId);
-  const src = await compress(req.file.path);
-  await new GalleryItem({
-    album: req.params.albumId,
-    title: req.body.title,
-    type: 'image',
-    src,
-    order: Number(req.body.order) || 0
-  }).save();
-  res.redirect('/gallery/manage/' + req.params.albumId);
+  if (!req.file) return res.status(400).json({ error: 'No file' });
+  try {
+    const src = await compress(req.file.path);
+    const item = new GalleryItem({
+      album: req.params.albumId,
+      title: req.body.title || '',
+      type: 'image',
+      src,
+      order: Number(req.body.order) || 0
+    });
+    await item.save();
+    res.json({ success: true, src });
+  } catch (err) {
+    console.error('Upload failed:', err);
+    res.status(500).json({ error: 'Upload failed' });
+  }
 });
 
 router.post('/item/delete/:id', ensureModerator, async (req, res) => {
   const item = await GalleryItem.findById(req.params.id);
-  if (item) await GalleryItem.findByIdAndDelete(req.params.id);
-  res.redirect('/gallery/manage/' + (item ? item.album : ''));
+  if (item) {
+    if (item.src) {
+      const full = path.join(__dirname, '..', 'public', item.src);
+      if (fs.existsSync(full)) fs.unlinkSync(full);
+    }
+    await GalleryItem.findByIdAndDelete(req.params.id);
+  }
+  res.json({ success: true });
 });
 
 router.post('/item/:id/like', async (req, res) => {
