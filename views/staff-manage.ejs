@@ -51,6 +51,9 @@
             <span style="color:#5c6b7a;font-size:.88rem"><%= s.title %></span>
           </div>
           <button class="edit-btn" onclick="document.getElementById('edit-<%= s._id %>').classList.toggle('open')">Edit</button>
+          <% if (s.photo) { %>
+            <button class="edit-btn" onclick="openPositioner('<%= s._id %>', '<%= s.photo %>', '<%= s.photoPosition || 'center center' %>')">Position</button>
+          <% } %>
           <form action="/staff/delete/<%= s._id %>" method="POST" onsubmit="return confirm('Delete?')"><button class="del">Delete</button></form>
         </div>
         <div class="edit-form" id="edit-<%= s._id %>">
@@ -72,5 +75,45 @@
       <% }) %>
     </div>
   </div>
+
+  <div id="positioner" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center">
+    <div style="background:#fff;border-radius:16px;padding:20px;max-width:420px;width:100%">
+      <h3 style="margin:0 0 12px">Drag to position</h3>
+      <div id="pos-frame" style="width:100%;height:260px;overflow:hidden;border-radius:10px;background:#e8e0d4;cursor:move;position:relative">
+        <img id="pos-img" style="width:100%;height:auto;position:absolute;user-select:none">
+      </div>
+      <input type="hidden" id="pos-id">
+      <input type="hidden" id="pos-val">
+      <button onclick="savePosition()" style="margin-top:12px">Save Position</button>
+      <button onclick="document.getElementById('positioner').style.display='none'" style="background:#5c6b7a;margin-left:8px">Cancel</button>
+    </div>
+  </div>
+  <script>
+    let dragging = false, startY = 0, startPos = 50;
+    function openPositioner(id, src, pos) {
+      document.getElementById('pos-id').value = id;
+      document.getElementById('pos-img').src = src;
+      const y = pos.includes('%') ? parseInt(pos) : 50;
+      startPos = y;
+      document.getElementById('pos-img').style.top = (y - 50) + '%';
+      document.getElementById('positioner').style.display = 'flex';
+    }
+    document.getElementById('pos-frame').addEventListener('mousedown', e => { dragging = true; startY = e.clientY; });
+    document.getElementById('pos-frame').addEventListener('mousemove', e => {
+      if (!dragging) return;
+      const dy = e.clientY - startY;
+      const newPos = Math.max(0, Math.min(100, startPos + dy / 2));
+      document.getElementById('pos-img').style.top = (newPos - 50) + '%';
+      document.getElementById('pos-val').value = newPos + '% center';
+    });
+    document.addEventListener('mouseup', () => dragging = false);
+    async function savePosition() {
+      const id = document.getElementById('pos-id').value;
+      const pos = document.getElementById('pos-val').value || 'center center';
+      await fetch('/staff/position/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ position: pos }) });
+      document.getElementById('positioner').style.display = 'none';
+      location.reload();
+    }
+  </script>
 </body>
 </html>

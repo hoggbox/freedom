@@ -49,7 +49,7 @@
       }
       g.innerHTML = staff.map(s => `
         <div class="card">
-          ${s.photo ? `<img src="${s.photo}" onclick="openPhoto('${s.photo}')">` : '<div style="height:220px;background:#e8e0d4"></div>'}
+          ${s.photo ? `<img src="${s.photo}" onclick="openPhoto('${s.photo}')" style="object-position:${s.photoPosition || 'center center'}">` : '<div style="height:220px;background:#e8e0d4"></div>'}
           <div class="body">
             <h3>${s.name}</h3>
             <p class="title">${s.title || ''}</p>

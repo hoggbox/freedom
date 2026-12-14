@@ -62,6 +62,11 @@ router.post('/edit/:id', ensureModerator, upload.any(), async (req, res) => {
   }
 });
 
+router.post('/position/:id', ensureModerator, async (req, res) => {
+  await Staff.findByIdAndUpdate(req.params.id, { photoPosition: req.body.position });
+  res.json({ success: true });
+});
+
 router.post('/delete/:id', ensureModerator, async (req, res) => {
   await Staff.findByIdAndDelete(req.params.id);
   res.redirect('/staff/manage');
