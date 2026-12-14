@@ -25,13 +25,13 @@ router.get('/manage', ensureModerator, async (req, res) => {
   res.render('staff-manage', { staff, user: req.user });
 });
 
-router.post('/', ensureModerator, upload.single('photo'), async (req, res) => {
+router.post('/', ensureModerator, upload.any(), async (req, res) => {
   try {
     let photo = null;
-    if (req.file) photo = await compress(req.file.path);
+    if (req.files && req.files.length) photo = await compress(req.files[0].path);
     await new Staff({
       name: req.body.name,
-      title: req.body.title || '',
+      title: req.body.role || req.body.title || '',
       bio: req.body.bio || '',
       order: Number(req.body.order) || 0,
       photo,
@@ -44,16 +44,16 @@ router.post('/', ensureModerator, upload.single('photo'), async (req, res) => {
   }
 });
 
-router.post('/edit/:id', ensureModerator, upload.single('photo'), async (req, res) => {
+router.post('/edit/:id', ensureModerator, upload.any(), async (req, res) => {
   try {
     const person = await Staff.findById(req.params.id);
     if (!person) return res.redirect('/staff/manage');
     person.name = req.body.name;
-    person.title = req.body.title || '';
+    person.title = req.body.role || req.body.title || '';
     person.bio = req.body.bio || '';
     person.order = Number(req.body.order) || 0;
     person.active = req.body.active === 'on';
-    if (req.file) person.photo = await compress(req.file.path);
+    if (req.files && req.files.length) person.photo = await compress(req.files[0].path);
     await person.save();
     res.redirect('/staff/manage');
   } catch (err) {
