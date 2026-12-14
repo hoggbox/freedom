@@ -155,7 +155,7 @@
       }
       document.getElementById('content').innerHTML = '<div class="albums">' + albums.map(a => `
         <div class="album" onclick="openAlbum('${a._id}')">
-          ${a.cover ? `<img src="${a.cover}" onerror="this.style.display='none'">` : '<div style="height:170px;background:#e8e0d4"></div>'}
+          ${a.cover ? `<img src="${a.cover}">` : '<div style="height:170px;background:#e8e0d4"></div>'}
           <div class="body"><h3>${a.title}</h3><p>${a.description || ''}</p></div>
         </div>
       `).join('') + '</div>';
@@ -174,7 +174,7 @@
         <div class="photos" id="photos">
           ${data.items.map(i => `
             <div class="item" data-id="${i._id}" onclick="handleItemClick('${i._id}', '${i.src}', this)">
-              <img src="${i.src}" onerror="this.parentElement.style.display='none'">
+              <img src="${i.src}">
             </div>
           `).join('')}
         </div>`;
