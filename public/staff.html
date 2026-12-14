@@ -1,10 +1,56 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leadership · Freedom Church</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Fraunces:wght@650&display=swap" rel="stylesheet">
-<style>*{box-sizing:border-box}body{font-family:Outfit,sans-serif;background:#f7f3ed;margin:0;color:#1a2332}.top{background:#071f33;color:#fff;padding:14px}.top .w{max-width:1000px;margin:0 auto;display:flex;justify-content:space-between}.top a{color:#fff;text-decoration:none}.w{max-width:1000px;margin:0 auto;padding:0 20px}h1{font-family:Fraunces,serif;color:#0c2d4a;margin:32px 0 8px}.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:24px 0}.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(12,45,74,.06)}.card img{width:100%;height:220px;object-fit:cover}.card .body{padding:16px}.card h3{margin:0 0 4px;color:#0c2d4a}.card .role{color:#d4a017;font-weight:600;font-size:.9rem;margin-bottom:8px}.card p{margin:0;color:#4a5968;font-size:.92rem}</style></head>
-<body><div class="top"><div class="w"><strong>Freedom Church</strong><a href="/">← Home</a></div></div>
-<div class="w"><h1>Leadership</h1><p style="color:#5c6b7a">The people who serve and lead at Freedom Church.</p><div class="grid" id="grid"></div></div>
-<script>
-async function load(){const staff=await(await fetch('/staff')).json();document.getElementById('grid').innerHTML=staff.map(s=>`<div class="card">${s.image?`<img src="${s.image}">`:''}<div class="body"><h3>${s.name}</h3><div class="role">${s.role||''}</div><p>${s.bio||''}</p></div></div>`).join('')||'<p>No staff listed yet.</p>';}
-load();
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leadership · Freedom Church</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Fraunces:wght@650&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Outfit, sans-serif; background: #f4f1eb; margin: 0; color: #1a2332; }
+    .top { background: #0c2d4a; color: #fff; padding: 16px 0; }
+    .top .w { max-width: 1100px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+    .top a { color: #fff; text-decoration: none; font-weight: 500; }
+    .w { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+    h1 { font-family: Fraunces, serif; color: #0c2d4a; margin: 32px 0 6px; font-size: 2rem; }
+    .sub { color: #5c6b7a; margin: 0 0 28px; }
+    .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(12,45,74,.07); }
+    .card img { width: 100%; height: 220px; object-fit: cover; background: #e8e0d4; }
+    .card .body { padding: 16px 18px; }
+    .card h3 { margin: 0 0 4px; color: #0c2d4a; font-size: 1.15rem; }
+    .card .title { color: #d4a017; font-weight: 600; font-size: .9rem; margin: 0 0 8px; }
+    .card p { margin: 0; color: #5c6b7a; font-size: .9rem; line-height: 1.5; }
+    .empty { text-align: center; padding: 40px; color: #5c6b7a; }
+  </style>
+</head>
+<body>
+  <div class="top"><div class="w"><strong>Freedom Church</strong><a href="/">← Home</a></div></div>
+  <div class="w">
+    <h1>Leadership</h1>
+    <p class="sub">The people who serve Freedom Church.</p>
+    <div class="grid" id="staff-grid"></div>
+  </div>
+  <script>
+    async function load() {
+      const staff = await (await fetch('/staff')).json();
+      const g = document.getElementById('staff-grid');
+      if (!staff.length) {
+        g.innerHTML = '<div class="empty">No staff listed yet.</div>';
+        return;
+      }
+      g.innerHTML = staff.map(s => `
+        <div class="card">
+          ${s.photo ? `<img src="${s.photo}">` : '<div style="height:220px;background:#e8e0d4"></div>'}
+          <div class="body">
+            <h3>${s.name}</h3>
+            <p class="title">${s.title || ''}</p>
+            <p>${s.bio || ''}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+    load();
+  </script>
+</body>
+</html>

@@ -44,14 +44,13 @@ app.get('/gallery', (req, res) => {
 app.get('/prayer', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'prayer.html'));
 });
+app.get('/calendar', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'calendar.html'));
+});
 
 app.use('/staff', require('./routes/staff'));
 app.use('/prayer', require('./routes/prayer'));
 app.use('/gallery', require('./routes/gallery'));
-
-app.get('/calendar', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'calendar.html'));
-});
 app.use('/calendar', require('./routes/calendar'));
 
 app.get('/dashboard', (req, res) => {

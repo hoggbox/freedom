@@ -1,10 +1,10 @@
 const mongoose = require('mongoose');
-const schema = new mongoose.Schema({
+const StaffSchema = new mongoose.Schema({
   name: { type: String, required: true },
-  role: String,
+  title: String,
   bio: String,
-  image: String,
+  photo: String,
   order: { type: Number, default: 0 },
   active: { type: Boolean, default: true }
 }, { timestamps: true });
-module.exports = mongoose.model('Staff', schema);
+module.exports = mongoose.model('Staff', StaffSchema);

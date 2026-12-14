@@ -7,15 +7,12 @@ const Staff = require('../models/Staff');
 const { ensureModerator } = require('../middleware/auth');
 const router = express.Router();
 
-const uploadDir = path.join(__dirname, '..', 'public', 'uploads');
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 const upload = multer({ dest: path.join(__dirname, '..', 'uploads') });
 
 async function compress(filePath) {
-  const out = path.join(uploadDir, path.basename(filePath) + '.jpg');
-  await sharp(filePath).resize(600, 600, { fit: 'cover' }).jpeg({ quality: 80 }).toFile(out);
+  const buffer = await sharp(filePath).resize(400, 400, { fit: 'cover' }).jpeg({ quality: 80 }).toBuffer();
   fs.unlinkSync(filePath);
-  return '/uploads/' + path.basename(out);
+  return 'data:image/jpeg;base64,' + buffer.toString('base64');
 }
 
 router.get('/', async (req, res) => {
@@ -28,29 +25,30 @@ router.get('/manage', ensureModerator, async (req, res) => {
   res.render('staff-manage', { staff, user: req.user });
 });
 
-router.post('/', ensureModerator, upload.single('image'), async (req, res) => {
-  let image = null;
-  if (req.file) image = await compress(req.file.path);
+router.post('/', ensureModerator, upload.single('photo'), async (req, res) => {
+  let photo = null;
+  if (req.file) photo = await compress(req.file.path);
   await new Staff({
     name: req.body.name,
-    role: req.body.role,
+    title: req.body.title,
     bio: req.body.bio,
     order: Number(req.body.order) || 0,
-    image
+    photo,
+    active: true
   }).save();
   res.redirect('/staff/manage');
 });
 
-router.post('/edit/:id', ensureModerator, upload.single('image'), async (req, res) => {
-  const s = await Staff.findById(req.params.id);
-  if (!s) return res.redirect('/staff/manage');
-  s.name = req.body.name;
-  s.role = req.body.role;
-  s.bio = req.body.bio;
-  s.order = Number(req.body.order) || 0;
-  s.active = req.body.active === 'on';
-  if (req.file) s.image = await compress(req.file.path);
-  await s.save();
+router.post('/edit/:id', ensureModerator, upload.single('photo'), async (req, res) => {
+  const person = await Staff.findById(req.params.id);
+  if (!person) return res.redirect('/staff/manage');
+  person.name = req.body.name;
+  person.title = req.body.title;
+  person.bio = req.body.bio;
+  person.order = Number(req.body.order) || 0;
+  person.active = req.body.active === 'on';
+  if (req.file) person.photo = await compress(req.file.path);
+  await person.save();
   res.redirect('/staff/manage');
 });
 
