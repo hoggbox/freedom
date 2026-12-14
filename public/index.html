@@ -308,6 +308,15 @@ footer a:hover{color:var(--gold-light)}
   setInterval(()=>go((i+1)%slides.length),5000);
 })();
 
+async function openProfile(id) {
+  const u = await (await fetch('/profile/' + id)).json();
+  const m = document.createElement('div');
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;display:flex;align-items:center;justify-content:center;padding:16px';
+  m.innerHTML = `<div style="background:#fff;border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center"><button onclick="this.parentElement.parentElement.remove()" style="float:right;background:none;border:none;font-size:1.3rem;cursor:pointer">×</button>${u.profilePic ? `<img src="${u.profilePic}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;margin:10px auto;display:block">` : ''}<h3 style="margin:8px 0">${u.name}</h3><p style="color:#5c6b7a;font-size:.9rem">${u.bio || ''}</p><p style="color:#5c6b7a;font-size:.85rem">${u.location || ''}</p></div>`;
+  m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+  document.body.appendChild(m);
+}
+
 async function updateAuthUI(){
  const params=new URLSearchParams(location.search);
  if(params.get('registered')==='1'){alert('Account created! You are now logged in.');history.replaceState({},'','/');}
@@ -317,6 +326,7 @@ async function updateAuthUI(){
   if(!el)return;
   if(data.loggedIn){
    let html=`<li><a href="/auth/logout">Logout (${data.name})</a></li>`;
+   html+=`<li><a href="/profile/me">Profile</a></li>`;
    if(data.role==='moderator'||data.email==='imhoggbox@gmail.com')html+=`<li><a href="/dashboard">Dashboard</a></li>`;
    el.innerHTML=html;
   }else el.innerHTML=`<li><a href="/auth/login">Login</a></li><li><a href="/auth/signup">Sign Up</a></li>`;
@@ -526,9 +536,11 @@ function renderComments(newsId){
  html+=visible.map(c=>{
   const kids=replies.filter(r=>String(r.parent)===String(c._id));
   const repliesOpen=openReplies[c._id];
+  const pic = c.author?.profilePic ? `<img src="${c.author.profilePic}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">` : '';
+  const name = `<a href="#" onclick="openProfile('${c.author?._id}');return false;" style="font-weight:600;color:#0c2d4a">${c.author?.name||'User'}</a>`;
   return `<div style="margin:8px 0">
    <div style="background:#f0f2f5;border-radius:18px;padding:8px 12px;display:inline-block;max-width:100%">
-    <strong style="font-size:.92rem">${c.author?.name||'User'}</strong>
+    ${pic}${name}
     <span style="color:#65676b;font-size:.78rem"> · ${new Date(c.createdAt).toLocaleDateString()}</span>
     <div style="margin-top:2px">${c.content}</div>
    </div>
@@ -543,7 +555,11 @@ function renderComments(newsId){
     </form>
    </div>
    <div id="replies-${c._id}" style="display:${repliesOpen?'block':'none'};margin-left:24px;margin-top:6px">
-    ${kids.map(r=>`<div style="margin:6px 0"><div style="background:#f0f2f5;border-radius:18px;padding:7px 11px;display:inline-block"><strong style="font-size:.9rem">${r.author?.name||'User'}</strong> <span style="color:#65676b;font-size:.75rem">· ${new Date(r.createdAt).toLocaleDateString()}</span><div style="margin-top:2px">${r.content}</div></div></div>`).join('')}
+    ${kids.map(r=>{
+      const rpic = r.author?.profilePic ? `<img src="${r.author.profilePic}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px">` : '';
+      const rname = `<a href="#" onclick="openProfile('${r.author?._id}');return false;" style="font-weight:600;color:#0c2d4a;font-size:.9rem">${r.author?.name||'User'}</a>`;
+      return `<div style="margin:6px 0"><div style="background:#f0f2f5;border-radius:18px;padding:7px 11px;display:inline-block">${rpic}${rname} <span style="color:#65676b;font-size:.75rem">· ${new Date(r.createdAt).toLocaleDateString()}</span><div style="margin-top:2px">${r.content}</div></div></div>`;
+    }).join('')}
    </div>
   </div>`;
  }).join('');
