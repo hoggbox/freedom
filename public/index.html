@@ -526,7 +526,7 @@ async function loadComments(newsId,sort='newest'){
   let comments=data.comments||[];
   if(sort==='oldest')comments=[...comments].reverse();
   const prev=commentState[newsId]||{};
-  commentState[newsId]={comments,replies:data.replies||[],shown:prev.shown||5,sort,openReplies:prev.openReplies||{}};
+  commentState[newsId]={comments,replies:data.replies||[],shown:prev.shown||5,sort,openReplies:prev.openReplies||{},likeCounts:data.likeCounts||{}};
   renderComments(newsId);
  }catch(e){}
 }
@@ -534,12 +534,21 @@ function sortComments(newsId,sort){loadComments(newsId,sort);}
 function showMoreComments(newsId){if(commentState[newsId]){commentState[newsId].shown+=5;renderComments(newsId);}}
 function showLessComments(newsId){if(commentState[newsId]){commentState[newsId].shown=5;renderComments(newsId);}}
 
+async function likeComment(id, type) {
+  const url = type === 'news' ? `/news/comment/${id}/like` : `/gallery/comment/${id}/like`;
+  const res = await fetch(url, { method: 'POST' });
+  if (res.ok) {
+    const newsId = Object.keys(commentState).find(k => commentState[k].comments?.some(c => String(c._id) === id || commentState[k].replies?.some(r => String(r._id) === id)));
+    if (newsId) loadComments(newsId, commentState[newsId]?.sort || 'newest');
+  } else alert('Please log in to like.');
+}
+
 function renderComments(newsId){
  const state=commentState[newsId];
  if(!state)return;
  const box=document.getElementById('comments-'+newsId);
  if(!box)return;
- const {comments,replies,shown,openReplies}=state;
+ const {comments,replies,shown,openReplies,likeCounts}=state;
  if(!comments.length){box.innerHTML='<p style="color:#5c6b7a;font-size:.9rem;margin:0">No comments yet.</p>';return;}
  const visible=comments.slice(0,shown);
  let html='';
@@ -550,6 +559,7 @@ function renderComments(newsId){
   const repliesOpen=openReplies[c._id];
   const pic = c.author?.profilePic ? `<img src="${c.author.profilePic}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">` : '';
   const name = `<a href="#" onclick="openProfile('${c.author?._id}');return false;" style="font-weight:600;color:#0c2d4a">${c.author?.name||'User'}</a>`;
+  const likeCount = likeCounts?.[c._id] || 0;
   return `<div style="margin:8px 0">
    <div style="background:#f0f2f5;border-radius:18px;padding:8px 12px;display:inline-block;max-width:100%">
     ${pic}${name}
@@ -558,6 +568,7 @@ function renderComments(newsId){
    </div>
    <div style="margin:4px 0 0 12px;font-size:.82rem">
     <a href="#" onclick="toggleReply('${c._id}');return false;" style="color:#65676b;margin-right:12px">Reply</a>
+    <a href="#" onclick="likeComment('${c._id}','news');return false;" style="color:#65676b;margin-right:12px">👍 ${likeCount}</a>
     ${kids.length?`<a href="#" onclick="toggleReplies('${newsId}','${c._id}');return false;" style="color:#65676b">${repliesOpen?'Hide replies':'View '+kids.length+' replies'}</a>`:''}
    </div>
    <div id="reply-${c._id}" style="display:none;margin:6px 0 0 12px">
@@ -570,7 +581,8 @@ function renderComments(newsId){
     ${kids.map(r=>{
       const rpic = r.author?.profilePic ? `<img src="${r.author.profilePic}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px">` : '';
       const rname = `<a href="#" onclick="openProfile('${r.author?._id}');return false;" style="font-weight:600;color:#0c2d4a;font-size:.9rem">${r.author?.name||'User'}</a>`;
-      return `<div style="margin:6px 0"><div style="background:#f0f2f5;border-radius:18px;padding:7px 11px;display:inline-block">${rpic}${rname} <span style="color:#65676b;font-size:.75rem">· ${new Date(r.createdAt).toLocaleDateString()}</span><div style="margin-top:2px">${r.content}</div></div></div>`;
+      const rLike = likeCounts?.[r._id] || 0;
+      return `<div style="margin:6px 0"><div style="background:#f0f2f5;border-radius:18px;padding:7px 11px;display:inline-block">${rpic}${rname} <span style="color:#65676b;font-size:.75rem">· ${new Date(r.createdAt).toLocaleDateString()}</span><div style="margin-top:2px">${r.content}</div></div><div style="margin:2px 0 0 12px;font-size:.78rem"><a href="#" onclick="likeComment('${r._id}','news');return false;" style="color:#65676b">👍 ${rLike}</a></div></div>`;
     }).join('')}
    </div>
   </div>`;

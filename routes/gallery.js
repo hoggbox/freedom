@@ -7,16 +7,14 @@ const GalleryAlbum = require('../models/GalleryAlbum');
 const GalleryItem = require('../models/GalleryItem');
 const GalleryLike = require('../models/GalleryLike');
 const GalleryComment = require('../models/GalleryComment');
+const CommentLike = require('../models/CommentLike');
 const { ensureModerator } = require('../middleware/auth');
 const router = express.Router();
 
 const upload = multer({ dest: path.join(__dirname, '..', 'uploads') });
 
 async function compress(filePath) {
-  const buffer = await sharp(filePath)
-    .resize(1200, 800, { fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 75 })
-    .toBuffer();
+  const buffer = await sharp(filePath).resize(1200, 800, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 75 }).toBuffer();
   fs.unlinkSync(filePath);
   return 'data:image/jpeg;base64,' + buffer.toString('base64');
 }
@@ -47,7 +45,10 @@ router.get('/item/:id', async (req, res) => {
   const liked = req.isAuthenticated() ? !!(await GalleryLike.findOne({ item: item._id, user: req.user._id })) : false;
   const comments = await GalleryComment.find({ item: item._id, parent: null }).sort({ createdAt: -1 }).populate('author', 'name profilePic');
   const replies = await GalleryComment.find({ item: item._id, parent: { $ne: null } }).sort({ createdAt: 1 }).populate('author', 'name profilePic');
-  res.json({ item, likes, liked, comments, replies });
+  const all = [...comments, ...replies];
+  const likeCounts = {};
+  for (const c of all) likeCounts[c._id] = await CommentLike.countDocuments({ comment: c._id, type: 'gallery' });
+  res.json({ item, likes, liked, comments, replies, likeCounts });
 });
 
 router.get('/manage', ensureModerator, async (req, res) => {
@@ -64,12 +65,7 @@ router.get('/manage/:id', ensureModerator, async (req, res) => {
 router.post('/album', ensureModerator, upload.single('cover'), async (req, res) => {
   let cover = null;
   if (req.file) cover = await compress(req.file.path);
-  await new GalleryAlbum({
-    title: req.body.title,
-    description: req.body.description,
-    order: Number(req.body.order) || 0,
-    cover
-  }).save();
+  await new GalleryAlbum({ title: req.body.title, description: req.body.description, order: Number(req.body.order) || 0, cover }).save();
   res.redirect('/gallery/manage');
 });
 
@@ -93,9 +89,7 @@ router.post('/album/delete/:id', ensureModerator, async (req, res) => {
 
 router.post('/album/:id/reorder', ensureModerator, async (req, res) => {
   const ids = req.body.ids || [];
-  for (let i = 0; i < ids.length; i++) {
-    await GalleryItem.findByIdAndUpdate(ids[i], { order: i });
-  }
+  for (let i = 0; i < ids.length; i++) await GalleryItem.findByIdAndUpdate(ids[i], { order: i });
   res.json({ success: true });
 });
 
@@ -103,14 +97,7 @@ router.post('/item/:albumId', ensureModerator, upload.single('file'), async (req
   if (!req.file) return res.status(400).json({ error: 'No file' });
   try {
     const src = await compress(req.file.path);
-    const item = new GalleryItem({
-      album: req.params.albumId,
-      title: req.body.title || '',
-      type: 'image',
-      src,
-      order: Number(req.body.order) || 0
-    });
-    await item.save();
+    await new GalleryItem({ album: req.params.albumId, title: req.body.title || '', type: 'image', src, order: Number(req.body.order) || 0 }).save();
     res.json({ success: true, src });
   } catch (err) {
     console.error('Upload failed:', err);
@@ -127,10 +114,7 @@ router.post('/item/delete/:id', ensureModerator, async (req, res) => {
 router.post('/item/:id/like', async (req, res) => {
   if (!req.isAuthenticated()) return res.status(401).json({ error: 'Login required' });
   const existing = await GalleryLike.findOne({ item: req.params.id, user: req.user._id });
-  if (existing) {
-    await GalleryLike.findByIdAndDelete(existing._id);
-    return res.json({ liked: false });
-  }
+  if (existing) { await GalleryLike.findByIdAndDelete(existing._id); return res.json({ liked: false }); }
   await new GalleryLike({ item: req.params.id, user: req.user._id }).save();
   res.json({ liked: true });
 });
@@ -138,23 +122,23 @@ router.post('/item/:id/like', async (req, res) => {
 router.post('/item/:id/comment', async (req, res) => {
   if (!req.isAuthenticated()) return res.status(401).json({ error: 'Login required' });
   if (req.user.banned) return res.status(403).json({ error: 'Banned' });
-  const comment = new GalleryComment({
-    item: req.params.id,
-    author: req.user._id,
-    content: req.body.content,
-    parent: req.body.parent || null
-  });
-  await comment.save();
+  await new GalleryComment({ item: req.params.id, author: req.user._id, content: req.body.content, parent: req.body.parent || null }).save();
   res.json({ success: true });
+});
+
+router.post('/comment/:id/like', async (req, res) => {
+  if (!req.isAuthenticated()) return res.status(401).json({ error: 'Login required' });
+  const existing = await CommentLike.findOne({ comment: req.params.id, user: req.user._id, type: 'gallery' });
+  if (existing) { await CommentLike.findByIdAndDelete(existing._id); return res.json({ liked: false }); }
+  await new CommentLike({ comment: req.params.id, user: req.user._id, type: 'gallery' }).save();
+  res.json({ liked: true });
 });
 
 router.post('/comment/delete/:id', async (req, res) => {
   if (!req.isAuthenticated()) return res.status(401).json({ error: 'Login required' });
   const comment = await GalleryComment.findById(req.params.id);
   if (!comment) return res.status(404).json({ error: 'Not found' });
-  const canDelete = String(comment.author) === String(req.user._id) ||
-    req.user.role === 'moderator' ||
-    req.user.email === 'imhoggbox@gmail.com';
+  const canDelete = String(comment.author) === String(req.user._id) || req.user.role === 'moderator' || req.user.email === 'imhoggbox@gmail.com';
   if (!canDelete) return res.status(403).json({ error: 'Not allowed' });
   await GalleryComment.deleteMany({ $or: [{ _id: comment._id }, { parent: comment._id }] });
   res.json({ success: true });

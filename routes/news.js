@@ -5,18 +5,14 @@ const path = require('path');
 const fs = require('fs');
 const News = require('../models/News');
 const Comment = require('../models/Comment');
+const CommentLike = require('../models/CommentLike');
 const { ensureModerator } = require('../middleware/auth');
 const router = express.Router();
 
-const uploadDir = path.join(__dirname, '..', 'public', 'uploads');
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 const upload = multer({ dest: path.join(__dirname, '..', 'uploads') });
 
 async function compressImage(filePath) {
-  const buffer = await sharp(filePath)
-    .resize(1200, 800, { fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 75 })
-    .toBuffer();
+  const buffer = await sharp(filePath).resize(1200, 800, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 75 }).toBuffer();
   fs.unlinkSync(filePath);
   return 'data:image/jpeg;base64,' + buffer.toString('base64');
 }
@@ -43,21 +39,16 @@ router.get('/:id', async (req, res) => {
   if (!item) return res.status(404).json({ error: 'Not found' });
   const comments = await Comment.find({ news: item._id, parent: null }).sort({ createdAt: -1 }).populate('author', 'name profilePic');
   const replies = await Comment.find({ news: item._id, parent: { $ne: null } }).sort({ createdAt: 1 }).populate('author', 'name profilePic');
-  res.json({ news: item, comments, replies });
+  const all = [...comments, ...replies];
+  const likeCounts = {};
+  for (const c of all) likeCounts[c._id] = await CommentLike.countDocuments({ comment: c._id, type: 'news' });
+  res.json({ news: item, comments, replies, likeCounts });
 });
 
 router.post('/', ensureModerator, upload.single('image'), async (req, res) => {
   let image = null;
   if (req.file) image = await compressImage(req.file.path);
-  const news = new News({
-    title: req.body.title,
-    content: req.body.content,
-    excerpt: req.body.excerpt,
-    image,
-    author: req.user._id,
-    published: true
-  });
-  await news.save();
+  await new News({ title: req.body.title, content: req.body.content, excerpt: req.body.excerpt, image, author: req.user._id, published: true }).save();
   res.redirect('/news/manage');
 });
 
@@ -81,23 +72,23 @@ router.post('/delete/:id', ensureModerator, async (req, res) => {
 router.post('/:id/comment', async (req, res) => {
   if (!req.isAuthenticated()) return res.status(401).json({ error: 'Login required' });
   if (req.user.banned) return res.status(403).json({ error: 'Banned' });
-  const comment = new Comment({
-    news: req.params.id,
-    author: req.user._id,
-    content: req.body.content,
-    parent: req.body.parent || null
-  });
-  await comment.save();
+  await new Comment({ news: req.params.id, author: req.user._id, content: req.body.content, parent: req.body.parent || null }).save();
   res.json({ success: true });
+});
+
+router.post('/comment/:id/like', async (req, res) => {
+  if (!req.isAuthenticated()) return res.status(401).json({ error: 'Login required' });
+  const existing = await CommentLike.findOne({ comment: req.params.id, user: req.user._id, type: 'news' });
+  if (existing) { await CommentLike.findByIdAndDelete(existing._id); return res.json({ liked: false }); }
+  await new CommentLike({ comment: req.params.id, user: req.user._id, type: 'news' }).save();
+  res.json({ liked: true });
 });
 
 router.post('/comment/delete/:id', async (req, res) => {
   if (!req.isAuthenticated()) return res.status(401).json({ error: 'Login required' });
   const comment = await Comment.findById(req.params.id);
   if (!comment) return res.status(404).json({ error: 'Not found' });
-  const canDelete = String(comment.author) === String(req.user._id) ||
-    req.user.role === 'moderator' ||
-    req.user.email === 'imhoggbox@gmail.com';
+  const canDelete = String(comment.author) === String(req.user._id) || req.user.role === 'moderator' || req.user.email === 'imhoggbox@gmail.com';
   if (!canDelete) return res.status(403).json({ error: 'Not allowed' });
   await Comment.deleteMany({ $or: [{ _id: comment._id }, { parent: comment._id }] });
   res.json({ success: true });
