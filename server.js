@@ -47,11 +47,15 @@ app.get('/prayer', (req, res) => {
 app.get('/calendar', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'calendar.html'));
 });
+app.get('/familymeal', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'familymeal.html'));
+});
 
 app.use('/staff', require('./routes/staff'));
 app.use('/prayer', require('./routes/prayer'));
 app.use('/gallery', require('./routes/gallery'));
 app.use('/calendar', require('./routes/calendar'));
+app.use('/familymeal', require('./routes/familymeal'));
 
 app.get('/dashboard', (req, res) => {
   if (!req.isAuthenticated()) return res.redirect('/auth/login');
