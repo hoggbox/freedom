@@ -52,11 +52,11 @@
       <% meals.forEach(function(m) { %>
         <div class="item">
           <div>
-            <strong><%= new Date(m.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) %></strong>
+            <strong><%= m.date ? new Date(m.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : 'No date' %></strong>
             <div style="color:#5c6b7a;font-size:.88rem;white-space:pre-wrap"><%= m.menu || 'No menu set' %></div>
           </div>
           <div>
-            <button type="button" class="edit-btn" data-id="<%= m._id %>" data-date="<%= m.date.toISOString().split('T')[0] %>" data-menu="<%= m.menu || '' %>" data-desc="<%= m.description || '' %>" data-price="<%= m.pricePerPerson || 4 %>" data-max="<%= m.familyMax || 16 %>" style="background:#d4a017;color:#0c2d4a;padding:6px 12px;font-size:.85rem;margin-right:6px">Edit</button>
+            <button type="button" class="edit-btn" data-id="<%= m._id %>" data-date="<%= m.date ? m.date.toISOString().split('T')[0] : '' %>" data-menu="<%= m.menu || '' %>" data-desc="<%= m.description || '' %>" data-price="<%= m.pricePerPerson || 4 %>" data-max="<%= m.familyMax || 16 %>" style="background:#d4a017;color:#0c2d4a;padding:6px 12px;font-size:.85rem;margin-right:6px">Edit</button>
             <form action="/familymeal/delete/<%= m._id %>" method="POST" style="display:inline" onsubmit="return confirm('Delete?')"><button class="del">Delete</button></form>
           </div>
         </div>
