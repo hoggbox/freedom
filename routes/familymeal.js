@@ -4,29 +4,59 @@ const { ensureModerator } = require('../middleware/auth');
 const router = express.Router();
 
 router.get('/info', async (req, res) => {
-  let meal = await FamilyMeal.findOne();
-  if (!meal) meal = await new FamilyMeal({
-    menu: 'Menu coming soon.',
-    description: 'Every Wednesday at 6:30 PM. The cost is low at $4/person, with a $16/family max. The quality is high and the fellowship is as sweet as the tea.'
-  }).save();
-  res.json(meal);
+  const now = new Date();
+  const current = await FamilyMeal.findOne({ date: { $gte: now } }).sort({ date: 1 });
+  const upcoming = await FamilyMeal.find({ date: { $gte: now } }).sort({ date: 1 }).limit(5);
+  res.json({ current, upcoming });
+});
+
+router.get('/upcoming', async (req, res) => {
+  const now = new Date();
+  const meals = await FamilyMeal.find({ date: { $gte: now } }).sort({ date: 1 });
+  res.json(meals);
 });
 
 router.get('/manage', ensureModerator, async (req, res) => {
-  let meal = await FamilyMeal.findOne();
-  if (!meal) meal = await new FamilyMeal({ menu: '', description: '' }).save();
-  res.render('familymeal-manage', { meal, user: req.user });
+  const page = parseInt(req.query.page) || 1;
+  const limit = 5;
+  const skip = (page - 1) * limit;
+  const filter = {};
+  if (req.query.date) {
+    const d = new Date(req.query.date);
+    const next = new Date(d);
+    next.setDate(next.getDate() + 1);
+    filter.date = { $gte: d, $lt: next };
+  }
+  const [meals, total] = await Promise.all([
+    FamilyMeal.find(filter).sort({ date: -1 }).skip(skip).limit(limit),
+    FamilyMeal.countDocuments(filter)
+  ]);
+  res.render('familymeal-manage', { meals, page, totalPages: Math.ceil(total / limit), saved: req.query.saved, user: req.user });
 });
 
 router.post('/update', ensureModerator, async (req, res) => {
-  let meal = await FamilyMeal.findOne();
-  if (!meal) meal = new FamilyMeal();
-  meal.menu = req.body.menu;
-  meal.description = req.body.description;
-  meal.pricePerPerson = Number(req.body.pricePerPerson) || 4;
-  meal.familyMax = Number(req.body.familyMax) || 16;
-  meal.updatedAt = new Date();
-  await meal.save();
+  if (req.body.id) {
+    await FamilyMeal.findByIdAndUpdate(req.body.id, {
+      date: req.body.date,
+      menu: req.body.menu,
+      description: req.body.description,
+      pricePerPerson: Number(req.body.pricePerPerson) || 4,
+      familyMax: Number(req.body.familyMax) || 16
+    });
+  } else {
+    await new FamilyMeal({
+      date: req.body.date,
+      menu: req.body.menu,
+      description: req.body.description,
+      pricePerPerson: Number(req.body.pricePerPerson) || 4,
+      familyMax: Number(req.body.familyMax) || 16
+    }).save();
+  }
+  res.redirect('/familymeal/manage?saved=1');
+});
+
+router.post('/delete/:id', ensureModerator, async (req, res) => {
+  await FamilyMeal.findByIdAndDelete(req.params.id);
   res.redirect('/familymeal/manage');
 });
 

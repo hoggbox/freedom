@@ -7,31 +7,81 @@
     body { font-family: Outfit, sans-serif; background: #f4f1eb; margin: 0; }
     .top { background: #0c2d4a; color: #fff; padding: 14px; }
     .top a { color: #fff; text-decoration: none; }
-    .w { max-width: 700px; margin: 30px auto; padding: 0 20px; }
-    .card { background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 2px 8px rgba(12,45,74,.06); }
+    .w { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+    .card { background: #fff; border-radius: 14px; padding: 22px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(12,45,74,.06); }
     h2 { margin: 0 0 14px; color: #0c2d4a; font-family: Fraunces, serif; }
     label { display: block; font-weight: 600; margin: 10px 0 4px; font-size: .9rem; }
     input, textarea { width: 100%; padding: 10px; border: 1px solid #d5cfc3; border-radius: 8px; font-family: inherit; }
-    button { background: #0c2d4a; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 14px; }
+    button { background: #0c2d4a; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+    .del { background: #c0392b; padding: 6px 12px; font-size: .85rem; }
+    .saved { background: #d4edda; color: #155724; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+    .filter { display: flex; gap: 10px; margin-bottom: 14px; }
+    .filter input { width: auto; }
   </style>
 </head>
 <body>
-  <div class="top"><div style="max-width:700px;margin:0 auto;padding:0 20px"><a href="/dashboard">← Dashboard</a></div></div>
+  <div class="top"><div style="max-width:800px;margin:0 auto;padding:0 20px"><a href="/dashboard">← Dashboard</a></div></div>
   <div class="w">
+    <% if (saved) { %><div class="saved">Menu saved.</div><% } %>
     <div class="card">
-      <h2>Family Meal Night</h2>
+      <h2>Add / Edit Menu</h2>
       <form action="/familymeal/update" method="POST">
-        <label>This Week's Menu</label>
-        <textarea name="menu" rows="6"><%= meal.menu || '' %></textarea>
+        <input type="hidden" name="id" id="edit-id">
+        <label>Wednesday Date</label>
+        <input type="date" name="date" id="edit-date" required>
+        <label>Menu</label>
+        <textarea name="menu" id="edit-menu" rows="5"></textarea>
         <label>Description</label>
-        <textarea name="description" rows="4"><%= meal.description || '' %></textarea>
+        <textarea name="description" id="edit-desc" rows="3"></textarea>
         <label>Price per person ($)</label>
-        <input type="number" name="pricePerPerson" value="<%= meal.pricePerPerson || 4 %>" step="0.01">
+        <input type="number" name="pricePerPerson" id="edit-price" value="4" step="0.01">
         <label>Family max ($)</label>
-        <input type="number" name="familyMax" value="<%= meal.familyMax || 16 %>" step="0.01">
+        <input type="number" name="familyMax" id="edit-max" value="16" step="0.01">
         <button type="submit">Save</button>
       </form>
     </div>
+    <div class="card">
+      <h2>Menus</h2>
+      <form class="filter" method="GET">
+        <input type="date" name="date">
+        <button type="submit" style="margin:0">Filter</button>
+        <a href="/familymeal/manage" style="align-self:center;color:#0c2d4a">Clear</a>
+      </form>
+      <% if (!meals.length) { %><p>No menus yet.</p><% } %>
+      <% meals.forEach(function(m) { %>
+        <div class="item">
+          <div>
+            <strong><%= new Date(m.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) %></strong>
+            <div style="color:#5c6b7a;font-size:.88rem;white-space:pre-wrap"><%= m.menu || 'No menu set' %></div>
+          </div>
+          <div>
+            <button type="button" class="edit-btn" data-id="<%= m._id %>" data-date="<%= m.date.toISOString().split('T')[0] %>" data-menu="<%= m.menu || '' %>" data-desc="<%= m.description || '' %>" data-price="<%= m.pricePerPerson || 4 %>" data-max="<%= m.familyMax || 16 %>" style="background:#d4a017;color:#0c2d4a;padding:6px 12px;font-size:.85rem;margin-right:6px">Edit</button>
+            <form action="/familymeal/delete/<%= m._id %>" method="POST" style="display:inline" onsubmit="return confirm('Delete?')"><button class="del">Delete</button></form>
+          </div>
+        </div>
+      <% }) %>
+      <% if (totalPages > 1) { %>
+        <div style="margin-top:14px">
+          <% if (page > 1) { %><a href="?page=<%= page - 1 %>">← Prev</a><% } %>
+          <span style="margin:0 10px">Page <%= page %> of <%= totalPages %></span>
+          <% if (page < totalPages) { %><a href="?page=<%= page + 1 %>">Next →</a><% } %>
+        </div>
+      <% } %>
+    </div>
   </div>
+  <script>
+    document.querySelectorAll('.edit-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.getElementById('edit-id').value = this.dataset.id;
+        document.getElementById('edit-date').value = this.dataset.date;
+        document.getElementById('edit-menu').value = this.dataset.menu;
+        document.getElementById('edit-desc').value = this.dataset.desc;
+        document.getElementById('edit-price').value = this.dataset.price;
+        document.getElementById('edit-max').value = this.dataset.max;
+        window.scrollTo(0, 0);
+      });
+    });
+  </script>
 </body>
 </html>

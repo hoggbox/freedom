@@ -19,8 +19,16 @@
     .menu { white-space: pre-wrap; line-height: 1.6; }
     .desc { color: #5c6b7a; line-height: 1.6; }
     .row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 20px; }
-    select, input { padding: 10px; border: 1px solid #d5cfc3; border-radius: 8px; font-family: inherit; }
+    select { padding: 10px; border: 1px solid #d5cfc3; border-radius: 8px; font-family: inherit; }
     button { background: #0c2d4a; color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .upcoming { margin-top: 14px; }
+    .upcoming a { color: #0c2d4a; font-weight: 600; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 16px; padding: 24px; max-width: 500px; width: 100%; max-height: 80vh; overflow-y: auto; }
+    .modal-box h3 { margin: 0 0 12px; color: #0c2d4a; }
+    .up-item { padding: 10px 0; border-bottom: 1px solid #eee; }
+    .up-item strong { display: block; }
   </style>
 </head>
 <body>
@@ -35,6 +43,7 @@
     <div class="card">
       <h2 style="margin:0 0 12px;color:#0c2d4a;font-family:Fraunces,serif">This Week's Menu</h2>
       <div class="menu" id="menu">Loading...</div>
+      <div class="upcoming"><a href="#" onclick="showUpcoming();return false;">View upcoming menus →</a></div>
     </div>
     <div class="card">
       <h2 style="margin:0 0 14px;color:#0c2d4a;font-family:Fraunces,serif">Reserve a spot</h2>
@@ -50,25 +59,51 @@
           <select id="date"></select>
         </div>
       </div>
-      <button style="margin-top:16px" onclick="alert('Checkout coming soon. This will connect to payment later.')">Add to cart</button>
+      <button style="margin-top:16px" onclick="alert('Checkout coming soon.')">Add to cart</button>
     </div>
   </div>
+
+  <div class="modal" id="upcoming-modal">
+    <div class="modal-box">
+      <button onclick="document.getElementById('upcoming-modal').classList.remove('open')" style="float:right;background:none;border:none;font-size:1.3rem;cursor:pointer">×</button>
+      <h3>Upcoming Menus</h3>
+      <div id="upcoming-list"></div>
+    </div>
+  </div>
+
   <script>
     async function load() {
-      const m = await (await fetch('/familymeal/info')).json();
-      document.getElementById('price').textContent = `$${m.pricePerPerson || 4}.00 – $${m.familyMax || 16}.00`;
-      document.getElementById('desc').textContent = m.description || '';
-      document.getElementById('menu').textContent = m.menu || 'Menu coming soon.';
-      const sel = document.getElementById('date');
-      const now = new Date();
-      for (let i = 0; i < 4; i++) {
-        const d = new Date(now);
-        d.setDate(d.getDate() + ((3 - d.getDay() + 7) % 7) + i * 7);
-        const opt = document.createElement('option');
-        opt.textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-        sel.appendChild(opt);
+      const data = await (await fetch('/familymeal/info')).json();
+      const m = data.current;
+      if (m) {
+        document.getElementById('price').textContent = `$${m.pricePerPerson || 4}.00 – $${m.familyMax || 16}.00`;
+        document.getElementById('desc').textContent = m.description || '';
+        document.getElementById('menu').textContent = m.menu || 'Menu coming soon.';
+      } else {
+        document.getElementById('menu').textContent = 'No menu posted yet.';
       }
+      const sel = document.getElementById('date');
+      (data.upcoming || []).forEach(u => {
+        const opt = document.createElement('option');
+        opt.textContent = new Date(u.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+        sel.appendChild(opt);
+      });
     }
+    async function showUpcoming() {
+      const meals = await (await fetch('/familymeal/upcoming')).json();
+      const list = document.getElementById('upcoming-list');
+      if (!meals.length) { list.innerHTML = '<p>No upcoming menus.</p>'; }
+      else {
+        list.innerHTML = meals.map(m => `
+          <div class="up-item">
+            <strong>${new Date(m.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</strong>
+            <div style="white-space:pre-wrap;color:#5c6b7a;font-size:.9rem">${m.menu || 'No menu set'}</div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('upcoming-modal').classList.add('open');
+    }
+    document.getElementById('upcoming-modal').addEventListener('click', e => { if (e.target.id === 'upcoming-modal') e.target.classList.remove('open'); });
     load();
   </script>
 </body>
