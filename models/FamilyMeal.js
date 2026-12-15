@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const FamilyMealSchema = new mongoose.Schema({
-  date: { type: Date, required: true },
+  date: Date,
   menu: String,
   description: String,
   pricePerPerson: { type: Number, default: 4 },
